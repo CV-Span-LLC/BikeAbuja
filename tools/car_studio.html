@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Car studio</title><style>body{margin:0;background:#dfe3e6}canvas{display:block}</style><script type="module">
+// One vehicle at a time under studio light, to compare with a photograph: studio.shot('camry18','#a9abad',angle,height,distance,fov)
+import * as T from 'three';import{RoomEnvironment}from'three/addons/environments/RoomEnvironment.js';import{CARS,makeCar,loadCars,realCar}from'../src/cars.js';import{okada,keke,bikeMat,loadBikes}from'../src/bikes.js';import{PLATE,makePlates}from'../src/plates.js';
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight);R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;document.body.append(R.domElement);
+const s=new T.Scene;s.background=new T.Color('#dfe3e6');s.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment,.04).texture;s.environmentIntensity=.55;
+const L=new T.DirectionalLight('#fff',2.2);L.position.set(4,8,6);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-5,right:5,top:5,bottom:-5});s.add(L);
+const f=new T.Mesh(new T.PlaneGeometry(60,60).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#8f9294',roughness:.95}));f.receiveShadow=true;s.add(f);const C=new T.PerspectiveCamera(30,innerWidth/innerHeight,.1,100);
+try{const q=makePlates(false);if(q&&!PLATE.value)PLATE.value=q}catch(e){console.warn(e.message)}
+const real=!/drawn/.test(location.search);if(real)await Promise.all([loadCars('../cars/'),loadBikes('../cars/')]);const bm=bikeMat(),bk={keke,okada:l=>okada(l),courier:l=>okada(l,'courier'),outrider:l=>okada(l,'escort')};
+const built={};let on=[];const get=(k,low)=>built[k+(low||'')]??=bk[k]?{geo:bk[k](low),mat:bm}:(q=>q?{geo:low?low>1?q.tiny:q.far:q.geo,mat:q.mat}:makeCar(CARS.corolla,null,low))(real&&realCar(k));
+const put=(k,col,x=0,z=0,a=0,low,pl=3)=>{const q=get(k,low),g=q.geo;const n=new T.InstancedBufferAttribute(new Float32Array([0,0,-1,pl]),4);g.setAttribute('aSpin',n);const m=new T.InstancedMesh(g,q.mat,1);m.setMatrixAt(0,new T.Matrix4().makeRotationY(a).setPosition(x,0,z));m.setColorAt(0,new T.Color(col));m.castShadow=true;m.frustumCulled=false;s.add(m);on.push(m);return g.attributes.position.count/3};
+window.studio={T,CARS,shot(k,col,a=.6,y=1.2,d=8,fov=30,low,ty=.62){on.forEach(m=>s.remove(m));on=[];const n=put(k,col,0,0,0,low);C.fov=fov;C.position.set(Math.sin(a)*d,y,Math.cos(a)*d);C.lookAt(0,ty,0);C.updateProjectionMatrix();R.render(s,C);return k+' '+n+' triangles'},
+ row(L,a=.6,y=1.6,d=12,fov=34,tx=0){on.forEach(m=>s.remove(m));on=[];for(const q of L)put(...q);C.fov=fov;C.position.set(tx+Math.sin(a)*d,y,Math.cos(a)*d);C.lookAt(tx,.6,0);C.updateProjectionMatrix();R.render(s,C)}};document.body.dataset.ok=1;
+</script>
