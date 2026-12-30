@@ -1,0 +1,6 @@
+// In the page, after a click on Ride (sound needs one): await import('/tools/street_ear.js'), then ear.at('wuse',6), ear.ride('wuse',6)
+const r=()=>window.__ride,z=ms=>new Promise(q=>setTimeout(q,ms));let an,all;
+const level=async s=>{const H=r().hear;for(let i=0;i<40&&!H.at;i++)await z(150);if(!H.at)return'silent';if(!an){const c=H.at.out.context;an=c.createAnalyser();all=c.createAnalyser();an.fftSize=all.fftSize=2048;H.at.out.connect(an);H.desk().m.connect(all)}
+ const b=new Float32Array(2048),q=()=>{let e=0,n=0,pk=0;return{add(a){a.getFloatTimeDomainData(b);for(const v of b){e+=v*v;pk=Math.max(pk,Math.abs(v))}n+=2048},get:()=>[+(10*Math.log10(e/n+1e-12)).toFixed(1),+pk.toFixed(2)]}},A=q(),B=q(),seen=new Set;for(const t=performance.now();performance.now()-t<s*1000;){A.add(an);B.add(all);seen.add(H.at.last);await z(45)}
+ const{out,...st}=H.at;return JSON.stringify({street_dB_peak:A.get(),whole_dB_peak:B.get(),...st,seen:[...seen]})};
+window.ear={async at(k,s=6,time='Afternoon'){window.__force=true;r().setTime(time);sim.start(k);r().P().v=0;await z(4200);return k+' '+time+' standing '+await level(s)},async ride(k,s=6){window.__force=true;sim.start(k);r().setAuto(true);await z(4500);const o=k+' riding '+r().P().v.toFixed(1)+' m/s '+await level(s);r().setAuto(false);return o}};

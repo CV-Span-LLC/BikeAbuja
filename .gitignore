@@ -1,0 +1,11 @@
+node_modules
+dist
+.DS_Store
+server-data
+.env
+.env.*
+tools/source/voices
+__pycache__
+*.db
+*.db-shm
+*.db-wal

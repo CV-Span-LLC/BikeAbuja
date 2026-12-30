@@ -1,0 +1,8 @@
+{
+  "note": "Test accounts for the demo only (npm run demo). The demo runs on this computer, with made-up figures. These accounts do not exist on the real portal.",
+  "accounts": [
+    { "name": "Demo Owner", "email": "owner@demo.test", "role": "owner", "password": "mango-harmattan-okada-7" },
+    { "name": "Demo Admin", "email": "admin@demo.test", "role": "admin", "password": "zuma-sunrise-bicycle-4" },
+    { "name": "Demo Viewer", "email": "viewer@demo.test", "role": "viewer", "password": "jabi-lake-evening-9" }
+  ]
+}

@@ -1,0 +1,73 @@
+Vehicle models in this folder. All 32 are licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Changes: interiors removed, simplified, resized, repainted, number plates added; rear side windows added to the HiAce; new plain tyres on the Prado; headlamps and tail lamps added to the G-Class; the 2006 Corolla has a newly drawn skin, new wheels and a rounder body. The Hilux also carries the escort pick-up and the bullion van, the HiAce the ambulance, the motorcycle the despatch and police bikes. See tools/make_cars.py, tools/make_corolla03.py and tools/make_bikes.py.
+
+"2006 Toyota Camry 24 G Limited" by tonielpro520
+  https://sketchfab.com/3d-models/2006-toyota-camry-24-g-limited-3cf0bc6c19d14080a2cfdb80bc3efc57
+"2014 Toyota Corolla E180 EU (with interior)" by Armored Wave
+  https://sketchfab.com/3d-models/2014-toyota-corolla-e180-eu-with-interior-36f95efb0585464cae43a25a3b3392e8
+"2006 Toyota Corolla" by LEON elenaisakova248
+  https://sketchfab.com/3d-models/2006-toyota-corolla-4b8d6cb1e8af4d47bdb29a2b3effa6b2
+"2018 Honda Accord" by roflowhale
+  https://sketchfab.com/3d-models/2018-honda-accord-54c227442c4b42dfbaa25e474ad9d736
+"Low Poly 2013 Toyota HiAce" by Alvin.Woodly
+  https://sketchfab.com/3d-models/low-poly-2013-toyota-hiace-f83b4ed4d8534efb81def77b6c1b642d
+"Toyota Hilux Revo" by David_Holiday
+  https://sketchfab.com/3d-models/toyota-hilux-revo-37c57ebdccbb448e96050f9a75dd0477
+"2022 Toyota Land Cruiser 300 VX.R" by 007 (tangwang920)
+  https://sketchfab.com/3d-models/2022-toyota-land-cruiser-300-vxr-20a84c1cf9834e9cbaf1da82827c600e
+"2022 Land Rover Range Rover" by tonielpro520
+  https://sketchfab.com/3d-models/2022-land-rover-range-rover-fa4d79a5875e4733a71101e28a30e2e3
+"Tayota Prado 2010 3D Model" by Betier Models (betier)
+  https://sketchfab.com/3d-models/tayota-prado-2010-3d-model-acca60013e8b4adaaa0823389525b5b2
+"Low Poly G Wagon" by mak3r
+  https://sketchfab.com/3d-models/low-poly-g-wagon-a7fdd688d74a4d34bc42e0708b3f55b6
+
+"1998 Peugeot 406" by DisneyCars
+  https://sketchfab.com/3d-models/4b55488b331041c299955a937334113b
+"Volkswagen Golf IV" by Fratzica
+  https://sketchfab.com/3d-models/3e40ac80ec044394999715a18e2dbe33
+"Lexus RX 350" by menarzuw
+  https://sketchfab.com/3d-models/6b9a1994b2dd445c8248270c81eead6b
+"2021 Lexus ES350 F Sport" by David_Holiday
+  https://sketchfab.com/3d-models/ec3a23f5653d44a68b4b2d5d6c3a582b
+"Honda Accord 2007" by cassanelliryan
+  https://sketchfab.com/3d-models/fb53b8bc2a74417a8a38967930da12d3
+"2022 Honda CR-V" by tonielpro520
+  https://sketchfab.com/3d-models/cf55df17d2154cbbb157c2e1b062ac23
+"Mercedes-Benz E-Class (W212)" by savelliy07
+  https://sketchfab.com/3d-models/9b70707fd2304f578175158564719c5d
+"2013 Mercedes-Benz ML250 Bluetec Executive" by tonielpro520
+  https://sketchfab.com/3d-models/03d647d99f9348328391cd7b1394c7e2
+"2020 Mercedes-Benz GLC300" by tonielpro520
+  https://sketchfab.com/3d-models/950d36030fe1468aa9033d5edfc9550c
+"2009 BMW X5 XDrive 4.8i" by tonielpro520
+  https://sketchfab.com/3d-models/08b867223842444baaf88bd442991c5f
+"BMW 320i E90 Low Polly" by rifdanzz
+  https://sketchfab.com/3d-models/28f0bc2f0083417a8e521150529034d6
+"Toyota Camry 2020" by ItsDiyor
+  https://sketchfab.com/3d-models/236a5a6e2fa6420fbdf641f4800cd544
+"Toyota Highlander 2020" by ItsDiyor
+  https://sketchfab.com/3d-models/ff144d062f244a3ebfae71bc2a41564b
+"Toyota Sienna 2016" by Doz3
+  https://sketchfab.com/3d-models/33fd5ed6b6df45ee979a726d553d9fcf
+"Kia Sportage (SL 2011-2014)" by farhad.Guli
+  https://sketchfab.com/3d-models/f15205a444fb42f7a2ebf6765a36026a
+"Lamborghini Urus 2018" by kirikom9000
+  https://sketchfab.com/3d-models/32964087f5d24c3e90482724ddfc2fef
+"Rolls Royce Ghost" by kurojishi
+  https://sketchfab.com/3d-models/1f614e803fc24946b83bdc2dd9926d62
+"2020 Ferrari SF90 Stradale" by NazhDesign
+  https://sketchfab.com/3d-models/26f20b26a76341089ac81a7a61a94d1a
+"Lamborghini Aventador SVJ SDC (FREE)" by Lambo_SC04 / SDC PERFORMANCE
+  https://sketchfab.com/3d-models/784e4656aca649cca55d6b18740a19b2
+"Low Poly Fire Truck" by JG3D
+  https://sketchfab.com/3d-models/688b7c17a0e54a05b0b2d51a8aee061b
+"125cc Naked Motorcycle" by Peter Tilley (drydoctoregg)
+  https://sketchfab.com/3d-models/c8c2a4c00c464c99969b1fc7503b14d2
+"Tuk Tuk Rikshaw" by alnmathew
+  https://sketchfab.com/3d-models/0bdfdf97a0f248008806840f7188367c
+
+PRIVATE USE ONLY FOR NOW: we could not confirm that every uploader made the model themselves (the Hilux, Land Cruiser,
+Range Rover and most of the cars from the Peugeot 406 down). Confirm this, or replace them, before the game is released to the public.
+
+The licence covers the models. The car makers' names and badges belong to those companies.
