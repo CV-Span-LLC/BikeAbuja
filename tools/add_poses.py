@@ -1,7 +1,7 @@
-"""Add poses to public/people/people.bin after build_people.py: prayer, sitting, clapping, worship, calling, scrubbing, dancing, football.
+"""Add poses to tools/source/people.bin after build_people.py (then run pack_people.py): prayer, sitting, clapping, worship, calling, scrubbing, dancing, football.
 python3 tools/add_poses.py   (safe to run again: it replaces what it added). Needs numpy only: the joints are worked out from the walk itself."""
 import json,struct,numpy as np
-F='public/people/people.bin';d=open(F,'rb').read();L=struct.unpack('<I',d[:4])[0];H=json.loads(d[4:4+L]);blob=d[4+L:];BASE=H['sex'][0]['frames']+1+H['run']+2
+F='tools/source/people.bin';d=open(F,'rb').read();L=struct.unpack('<I',d[:4])[0];H=json.loads(d[4:4+L]);blob=d[4+L:];BASE=H['sex'][0]['frames']+1+H['run']+2
 B=['Pelvis','Spine','Spine1','Spine2','Neck','Head']+[f'{s} {b}' for s in 'LR' for b in('Clavicle','UpperArm','Forearm','Hand','Thigh','Calf','Foot','Toe0')]
 PAR={'Spine':'Pelvis','Spine1':'Spine','Spine2':'Spine1','Neck':'Spine2','Head':'Neck'}
 for s in 'LR':PAR.update({f'{s} Clavicle':'Neck',f'{s} UpperArm':f'{s} Clavicle',f'{s} Forearm':f'{s} UpperArm',f'{s} Hand':f'{s} Forearm',f'{s} Thigh':'Pelvis',f'{s} Calf':f'{s} Thigh',f'{s} Foot':f'{s} Calf',f'{s} Toe0':f'{s} Foot'})

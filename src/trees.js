@@ -2,6 +2,7 @@ import * as T from 'three';
 import{mergeGeometries as merge}from'three/addons/utils/BufferGeometryUtils.js';
 import{W,height,rng,roadsAt}from'./world.js';
 import{addPost}from'./posts.js';
+import{D as FAR}from'./light.js';
 import{patch,U,weld}from'./ground.js';
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 function leafTex(){const[c,g]=cv(1024,512),r=rng(3);
@@ -42,7 +43,7 @@ export function makeTrees(scene,lowPower){
  const bg=blob(.78,1.45),o=new T.Object3D,c=new T.Color,FC=[[.095,.145,.036],[.12,.17,.045],[.36,.09,.02],[.15,.165,.055]];
  for(const a of by.values()){const mix=t=>{const v=Math.sin(t.x*12.99+t.z*78.23)*437.5;return v-Math.floor(v)};a.sort((p,q)=>mix(p)-mix(q));const m=new T.InstancedMesh(bg,fm,a.length);m.userData.all=a.length;a.forEach((t,i)=>{const s=t.s*[2.9,2.3,3.4,1.05][t.k],up=[2.0,5.2,1.5,-.5][t.k]*t.s;o.position.set(t.x,t.y+up-.2,t.z);o.rotation.y=t.a;o.scale.set(s,s*(t.k==2?.6:1),s);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.setRGB(...FC[t.k].map(v=>v*t.c)))});m.computeBoundingSphere();m.receiveShadow=true;scene.add(m);far.push(m)}
 }
-const D0=62;export const treeRange={mid:340};
+const D0=FAR.tree;export const treeRange={mid:FAR.trees};
 export function updateTrees(x,z,altitude,reach=treeRange.mid){const show=altitude<260,D1=show?reach:0;U.cam.value.set(x,D1,z);if(last&&Math.hypot(last[0]-x,last[1]-z)<9&&last[2]==show)return;last=[x,z,show];
  const n=[0,0,0,0],m=[0,0,0,0],o=new T.Object3D,c=new T.Color;
  if(show){const R=Math.ceil(D1/HC),ci=Math.floor(x/HC),cj=Math.floor(z/HC);for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++)for(const t of hash.get((ci+i)*4096+cj+j)||[]){const d=Math.hypot(t.x-x,t.z-z);if(d>D1||(t.k==3&&d>190))continue;let L=near,q=n;if(d>D0||n[t.k]>=near[t.k].instanceMatrix.count){L=mid;q=m}const k=L[t.k];if(q[t.k]>=k.instanceMatrix.count)continue;o.position.set(t.x,t.y-.1,t.z);o.rotation.y=t.a;const s=t.s*(t.k==0?1.15:t.k==2?1.1:1);o.scale.set(s,s*(.9+t.c*.15),s);o.updateMatrix();k.setMatrixAt(q[t.k],o.matrix);k.setColorAt(q[t.k]++,c.setScalar(t.c*1.1))}}

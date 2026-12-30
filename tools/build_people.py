@@ -1,4 +1,4 @@
-"""Bake the dressed crowd (outfits.py, from Microsoft Rocketbox avatars, MIT) and its walk, run and fright poses into people.bin.
+"""Bake the dressed crowd (outfits.py, from Microsoft Rocketbox avatars, MIT) and its walk, run and fright poses into tools/source/people.bin (then add_poses.py and pack_people.py).
 blender --background --factory-startup --python tools/build_people.py -- <Rocketbox Assets dir> <out dir> <file for the cloth map>"""
 import bpy,os,sys,json,struct,numpy as np
 from mathutils import Matrix,Vector
@@ -122,4 +122,4 @@ for n,name in enumerate(O.NAMES):
         q=len(V);fit['lod'].append({'n':q,'i':len(I),'pos':put(np.array([v[0] for v in V],'f4')),'nor':put(np.array([[*(np.array(v[1])*127),0] for v in V],'i1')),'uv':put((np.clip([v[2] for v in V],0,1)*65535).astype('u2')),'bi':put(np.array([v[3] for v in V],'u1')),'bw':put((np.array([v[4] for v in V])*255+.5).astype('u1')),'idx':put(np.array(I,'u2')),'fd':put(np.array([[*np.clip(v[5]/FS*127,-127,127),v[6]*8] for v in V],'i1'))})
         print(name,ratio,q,len(I)//3,flush=True);bpy.data.objects.remove(ob)
     out['fit'].append(fit)
-json.dump(UVS,open(MAP,'w'));h=json.dumps(out).encode();h+=b' '*(-len(h)%4);open(f'{OUT}/people.bin','wb').write(struct.pack('<I',len(h))+h+blob);print('people.bin',len(blob))
+json.dump(UVS,open(MAP,'w'));h=json.dumps(out).encode();h+=b' '*(-len(h)%4);open(f'{OUT}/../../tools/source/people.bin','wb').write(struct.pack('<I',len(h))+h+blob);print('people.bin',len(blob))

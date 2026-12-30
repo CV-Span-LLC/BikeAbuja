@@ -145,3 +145,25 @@ test('the car sizes the game knows from the start match the car files', async ()
     const h = JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()); assert.deepEqual(SIZE[k], [h.L, h.W, h.H], k)
   }
 })
+
+test('the packed crowd is the same crowd', async () => {
+  const { unpackPerson } = await import('../src/crowd.js')
+  const open = p => { const b = new Uint8Array(readFileSync(new URL(p, import.meta.url))), L = new DataView(b.buffer).getUint32(0, true); return { b, h: JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + L))), o: 4 + L } }
+  const src = open('../tools/source/people.bin'), packs = ['first', 'more'].map(k => open(`../public/people/${k}.bin`)), take = (K, at, n) => new K(src.b.slice(src.o + at, src.o + at + n * K.BYTES_PER_ELEMENT).buffer)
+  assert.deepEqual(packs.flatMap(p => p.h.fit.map(f => f.name)).sort(), src.h.fit.map(f => f.name).sort())
+  for (const p of packs) for (const f of p.h.fit) f.lod.forEach((l, li) => {
+    const s = src.h.fit.find(q => q.name === f.name).lod[li], u = unpackPerson(p.b, p.o + l.at, l.n, l.i), idx = take(Uint16Array, s.idx, s.i), pos = take(Float32Array, s.pos, s.n * 3)
+    assert.equal(l.n, s.n); assert.equal(l.i, s.i)
+    const four = [['nor', Int8Array, 4], ['uv', Uint16Array, 2], ['bi', Uint8Array, 4], ['bw', Uint8Array, 4], ['fd', Int8Array, 4]].map(([k, K, c]) => [u[k], take(K, s[k], s.n * c), c])
+    let worst = 0, wrong = 0
+    for (let i = 0; i < s.i; i++) { const a = u.idx[i], b = idx[i]; for (let j = 0; j < 3; j++) worst = Math.max(worst, Math.abs(u.pos[a * 3 + j] - pos[b * 3 + j])); for (const [x, y, c] of four) for (let j = 0; j < c; j++) if (x[a * c + j] !== y[b * c + j]) wrong++ }
+    assert.equal(wrong, 0, f.name); assert.ok(worst < .0001, f.name + ' ' + worst)
+  })
+})
+
+test('weak devices are recognised, good ones are left alone', async () => {
+  globalThis.localStorage ??= { getItem: () => null, setItem() {} }
+  const { weakBy } = await import('../src/light.js')
+  for (const a of [['Google SwiftShader', 8, 8], ['ANGLE (Intel, Intel(R) HD Graphics 4000 Direct3D11)', 8, 4], ['Mali-T860', 4, 8], ['Adreno (TM) 506', 4, 8], ['ANGLE (Intel, Intel(R) UHD Graphics 600)', 4, 4], ['Apple GPU', undefined, 2]]) assert.ok(weakBy(...a), a[0])
+  for (const a of [['ANGLE (Apple, ANGLE Metal Renderer: Apple M1)', 8, 8], ['Apple GPU', undefined, 6], ['ANGLE (NVIDIA GeForce RTX 3060)', 8, 12], ['Adreno (TM) 740', 8, 8], ['Mali-G78', 8, 8], ['ANGLE (Intel, Intel(R) Iris(R) Xe Graphics)', 8, 8], ['', undefined, undefined]]) assert.ok(!weakBy(...a), a[0])
+})

@@ -2,10 +2,11 @@
 import * as T from 'three';
 import{bytes}from'./world.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(v,a,b)=>v<a?a:v>b?b:v;
-export async function loadRider(small){const[buf,map]=await Promise.all([bytes('./people/rider.bin'),new T.TextureLoader().loadAsync(`./people/rider${small?'-s':''}.webp`)]);
+export let riderMap=null;
+export async function loadRider(){const[buf,map]=await Promise.all([bytes('./people/rider.bin'),new T.TextureLoader().loadAsync('./people/rider-s.webp')]);
  const L=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,L))),o=4+L,g=new T.BufferGeometry(),A=(K,k,N,nm)=>new T.BufferAttribute(new K(buf,o+h[k],h.n*N),N,nm);
  g.setAttribute('position',A(Float32Array,'pos',3));g.setAttribute('normal',A(Int16Array,'nor',4,true));g.setAttribute('uv',A(Uint16Array,'uv',2,true));g.setAttribute('skinIndex',A(Uint8Array,'bi',4));g.setAttribute('skinWeight',A(Uint16Array,'bw',4,true));g.setAttribute('aC',A(Uint8Array,'col',4,true));g.setIndex(new T.BufferAttribute(new Uint16Array(buf,o+h.idx,h.i),1));
- map.colorSpace=T.SRGBColorSpace;map.flipY=false;map.anisotropy=8;
+ riderMap=map;map.colorSpace=T.SRGBColorSpace;map.flipY=false;map.anisotropy=8;
  const makeMat=()=>{const mat=new T.MeshPhysicalMaterial({map,roughness:.78,side:T.DoubleSide,sheen:.15,sheenRoughness:.6});
  // pores and fine creases on skin, weave on cloth, driven by the skin map itself
  mat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aC;varying vec4 vC4;').replace('#include <begin_vertex>','#include <begin_vertex>\nvC4=aC;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vC4;float skn;float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}')

@@ -1,18 +1,32 @@
+import{LIGHT}from'./light.js';
 import * as T from 'three';
 import{W,height,lerp,rng,clamp,roadsAt,smooth}from'./world.js';
 import{waterMat,waterMesh}from'./water.js';
 import{addPost}from'./posts.js';
-export const U={time:{value:0},noise:{value:null},night:{value:0},cam:{value:new T.Vector3()},pa:{value:null},pn:{value:null},sun:{value:new T.Vector3(0,1,0)},crack:{value:null},crew:{value:null}};
+export const U={time:{value:0},noise:{value:null},night:{value:0},cam:{value:new T.Vector3()},pa:{value:null},pn:{value:null},sun:{value:new T.Vector3(0,1,0)},crack:{value:null},crew:{value:null},cover:{value:null}};
 // photographed surfaces, held as two texture arrays: colour relative to its own average, and normal.xy + roughness
 export const LAYERS=11;
-export async function loadSurfaces(size,step){const mk=async(k,cs)=>{const d=new Uint8Array(size*size*4*LAYERS),im=await Promise.all(Array.from({length:LAYERS},(_,i)=>new T.ImageLoader().loadAsync(`./tex/${size<1024?'s/':''}${k}${i}.webp`)));
+export async function loadSurfaces(size){const mk=async(k,cs)=>{const d=new Uint8Array(size*size*4*LAYERS),im=await Promise.all(Array.from({length:LAYERS},(_,i)=>new T.ImageLoader().loadAsync(`./tex/${size<1024?'s/':''}${k}${i}.webp`)));
   const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true});im.forEach((q,i)=>{g.drawImage(q,0,0,size,size);d.set(g.getImageData(0,0,size,size).data,i*size*size*4)});
   const t=new T.DataArrayTexture(d,size,size,LAYERS);t.colorSpace=cs;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null};return t};
  [U.pa.value,U.pn.value]=await Promise.all([mk('c',T.SRGBColorSpace),mk('n',T.NoColorSpace)])}
+// The ride opens with the small pictures; the full ones replace them a layer at a time, so no frame has to wait long.
+const rest=(ms=60)=>new Promise(r=>setTimeout(r,ms)),picture=u=>new T.ImageBitmapLoader().setOptions({premultiplyAlpha:'none',colorSpaceConversion:'none'}).loadAsync(u);
+export async function sharpenSurfaces(R,size=1024){for(const[k,u]of[['c',U.pa],['n',U.pn]]){const old=u.value,im=await Promise.all(Array.from({length:LAYERS},(_,i)=>picture(`./tex/${k}${i}.webp`))),n=size*size*4,d=new Uint8Array(n*LAYERS),c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true});
+  const t=new T.DataArrayTexture(d,size,size,LAYERS);t.colorSpace=old.colorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.source.dataReady=false;t.needsUpdate=true;R.initTexture(t);t.source.dataReady=true;
+  for(let i=0;i<LAYERS;i++){await rest();g.drawImage(im[i],0,0,size,size);im[i].close();d.set(g.getImageData(0,0,size,size).data,i*n);await rest();t.addLayerUpdate(i);t.needsUpdate=true;R.initTexture(t)}
+  t.image.data=null;u.value=t;old.dispose()}}
+// a full-size copy of picture t, handed to the graphics chip in thin strips; put(copy) then takes it into use
+export async function sharpen(R,t,url,put,H=256){const im=await picture(url),W_=im.width,L=im.height,n=t.clone();n.source=new T.TextureSource({width:W_,height:L});n.source.dataReady=false;n.needsUpdate=true;await rest();R.initTexture(n);const at=new T.Vector2,s=t.clone();s.generateMipmaps=n.generateMipmaps=false;
+ for(let y=0;y<L;y+=H){const h=Math.min(H,L-y),b=await createImageBitmap(im,0,y,W_,h,{premultiplyAlpha:'none',colorSpaceConversion:'none'});await rest(30);s.source=new T.TextureSource(b);if(y+h>=L)n.generateMipmaps=true;R.copyTextureToTexture(s,n,null,at.set(0,y));b.close()}
+ im.close();s.dispose();await rest();put(n);t.dispose()}
 const PH=`uniform highp sampler2DArray uPA,uPN;vec3 gN=vec3(0.);float gR=.9;
  float pk(vec2 u){return smoothstep(.36,.62,texture2D(uNoise,u*.037).g);}
+${LIGHT?`
+ vec3 phA(float L,vec2 u,float k){return texture(uPA,vec3(u,L)).rgb*4.;}
+ vec3 phN(float L,vec2 u,float k){return vec3(0.,0.,.85);}`:`
  vec3 phA(float L,vec2 u,float k){return mix(texture(uPA,vec3(u,L)).rgb,texture(uPA,vec3(u*.81+vec2(.37,.61),L)).rgb,k)*4.;}
- vec3 phN(float L,vec2 u,float k){vec3 q=mix(texture(uPN,vec3(u,L)).rgb,texture(uPN,vec3(u*.81+vec2(.37,.61),L)).rgb,k);return vec3(q.xy*2.-1.,q.z);}
+ vec3 phN(float L,vec2 u,float k){vec3 q=mix(texture(uPN,vec3(u,L)).rgb,texture(uPN,vec3(u*.81+vec2(.37,.61),L)).rgb,k);return vec3(q.xy*2.-1.,q.z);}`}
 
 #define wN() normalize((vec4(vNormal,0.)*viewMatrix).xyz)
  vec3 wallT(vec3 n){return normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));}
@@ -45,8 +59,8 @@ export function patch(m,{vh='',v='',fh='',col='',rough='',emis='',norm='',matte=
 
 export function makeGround(scene,cover){
  const [nw,nh,st]=W.near,[X0,X1,Z0,Z1]=W.box;
- cover.flipY=false;cover.anisotropy=8;cover.wrapS=cover.wrapT=T.ClampToEdgeWrapping;
- const mat=patch(new T.MeshStandardMaterial({roughness:.97,metalness:0}),{ph:.9,extra:{uCover:{value:cover}},vh:'varying float vSl;',v:'vSl=normal.y;',fh:`varying float vSl;uniform sampler2D uCover;
+ U.cover.value=cover;cover.flipY=false;cover.anisotropy=8;cover.wrapS=cover.wrapT=T.ClampToEdgeWrapping;
+ const mat=patch(new T.MeshStandardMaterial({roughness:.97,metalness:0}),{ph:.9,extra:{uCover:U.cover},vh:'varying float vSl;',v:'vSl=normal.y;',fh:`varying float vSl;uniform sampler2D uCover;
  // gullies cut by rain: ripples that run down the slope. x: height, yz: which way it leans
  vec3 rill(vec2 p,vec2 dir){vec2 I=floor(p),F=fract(p);vec3 a=vec3(0.);float w=0.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 o=vec2(float(i),float(j)),c=I+o,h=fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3))))*43758.5453),q=F-o-.25-.5*h;float k=exp(-2.2*dot(q,q)),m=dot(q,dir)*6.283;a+=vec3(cos(m),-sin(m)*dir)*k;w+=k;}return a/w;}`,col:`
   vec2 p=vW.xz;float d=length(vW-cameraPosition);vec4 n1=texture2D(uNoise,p*.00037),n2=mix(texture2D(uNoise,p*.011),texture2D(uNoise,mat2(.8,.6,-.6,.8)*p*.0031),smoothstep(500.,2200.,d)),n3=texture2D(uNoise,p*.13),n4=texture2D(uNoise,p*.9);
@@ -63,7 +77,7 @@ export function makeGround(scene,cover){
   vec4 r1=texture2D(uNoise,vec2(p.x+p.y,vW.y*.25)*.013),r2=texture2D(uNoise,vec2(p.x-p.y*.7,vW.y*.12)*.045);
   vec3 rock=mix(vec3(.20,.185,.17),vec3(.40,.37,.335),r2.r*.6+n2.g*.4);rock=mix(rock,vec3(.09,.085,.08),smoothstep(.52,.78,r1.g)*.75);rock=mix(rock,vec3(.10,.13,.05),smoothstep(.62,.72,n2.b+n1.r*.2)*smoothstep(.75,.93,vSl)*.8);
   if(rk>.01){vec3 wn=wN(),aw=pow(abs(wn),vec3(4.));aw/=aw.x+aw.y+aw.z;float rs=1./11.;vec3 ra=phA(5.,vec2(vW.z,-vW.y)*rs,k1)*aw.x+phA(5.,p*rs,k1)*aw.y+phA(5.,vec2(vW.x,-vW.y)*rs,k1)*aw.z,na=phN(5.,vec2(vW.z,-vW.y)*rs,k1),nb=phN(5.,p*rs,k1),nc=phN(5.,vec2(vW.x,-vW.y)*rs,k1);rock*=mix(vec3(dot(ra,vec3(.333))),ra,.35);gN=mix(gN,vec3(0.,na.y,na.x)*aw.x+vec3(nb.x,0.,-nb.y)*aw.y+vec3(nc.x,nc.y,0.)*aw.z,rk);gR=mix(gR,.92,rk);}c=mix(c,rock*.8,rk);
-  {vec3 hn=wN();float sl=length(hn.xz),ga=smoothstep(.07,.30,sl)*(1.-smoothstep(5000.,9000.,d));if(ga>.01){vec2 dr=vec2(-hn.z,hn.x)/sl,wb=(n2.rg-.5)*14.;vec3 e1=rill((p+wb)/44.,dr),e2=rill((p+wb*.6)/17.,normalize(dr+e1.yz*.35)),e3=vec3(0.);float f2=1.-smoothstep(1500.,3500.,d),f3=1.-smoothstep(250.,700.,d);if(f3>.01)e3=rill((p+wb*.25)/6.3,normalize(dr+e2.yz*.35));
+  {vec3 hn=wN();float sl=length(hn.xz),ga=smoothstep(.07,.30,sl)*(1.-smoothstep(5000.,9000.,d));if(ga>.01){vec2 dr=vec2(-hn.z,hn.x)/sl,wb=(n2.rg-.5)*14.;vec3 e1=rill((p+wb)/44.,dr),e2=${LIGHT?'vec3(0.)':'rill((p+wb*.6)/17.,normalize(dr+e1.yz*.35))'},e3=vec3(0.);float f2=1.-smoothstep(1500.,3500.,d),f3=${LIGHT?'0.':'1.-smoothstep(250.,700.,d)'};if(f3>.01)e3=rill((p+wb*.25)/6.3,normalize(dr+e2.yz*.35));
    vec2 lean=e1.yz*.62+e2.yz*.42*f2+e3.yz*.26*f3;gN.xz-=lean*ga;float deep=e1.x*.5+e2.x*.32*f2+e3.x*.18*f3;c*=mix(1.,.84+.30*deep,ga);c=mix(c,c*vec3(.55,.52,.50),ga*rk*smoothstep(-.15,-.62,deep));}}diffuseColor.rgb=c;`});
  const nor=(x,z,e,h)=>{const a=h(x-e,z)-h(x+e,z),b=h(x,z-e)-h(x,z+e),l=Math.hypot(a,2*e,b);return[a/l,2*e/l,b/l]};
  const C=50;
@@ -74,7 +88,9 @@ export function makeGround(scene,cover){
   const skirt=(k0,k1,flip)=>{const b=pos.length/3;for(const k of[k0,k1]){pos.push(pos[k*3],pos[k*3+1]-60,pos[k*3+2]);nr.push(nr[k*3],nr[k*3+1],nr[k*3+2])}ix.push(k0,b,k1,k1,b,b+1,k0,k1,b,k1,b+1,b)};
   if(ci==0)for(let j=0;j<h;j++)skirt(at(0,j),at(0,j+1));if(ci+w==nw-1)for(let j=0;j<h;j++)skirt(at(w,j),at(w,j+1));
   if(cj==0)for(let i=0;i<w;i++)skirt(at(i,0),at(i+1,0));if(cj+h==nh-1)for(let i=0;i<w;i++)skirt(at(i,h),at(i+1,h));
-  const m=new T.Mesh(geo(pos,nr,ix),mat);m.receiveShadow=true;scene.add(m)}
+  // light graphics: a second, coarser set of triangles for when this piece is far away
+  const all=ix.length;if(LIGHT&&w==C&&h==C)for(let j=0;j<h;j+=2)for(let i=0;i<w;i+=2){const a=at(i,j),b=at(i+2,j),c=at(i,j+2),d=at(i+2,j+2);ix.push(a,c,b,b,c,d)}
+  const m=new T.Mesh(geo(pos,nr,ix),mat);m.receiveShadow=true;scene.add(m);if(ix.length>all){m.geometry.computeBoundingSphere();m.geometry.setDrawRange(0,all);m.all=all;lands.push(m)}}
  {const [fw,fh,fs,fx,fz]=W.far,pos=[],nr=[],ix=[],raw=(x,z)=>W.F[clamp(Math.round((z-fz)/fs),0,fh-1)*fw+clamp(Math.round((x-fx)/fs),0,fw-1)];
   for(let j=0;j<fh;j++)for(let i=0;i<fw;i++){const x=fx+i*fs,z=fz+j*fs,inn=x>X0+10&&x<X1-10&&z>Z0+10&&z<Z1-10;let y=W.F[j*fw+i];const ed=Math.max(Math.abs(i/(fw-1)-.5),Math.abs(j/(fh-1)-.5))*2;if(ed>.985)y-=500;pos.push(x,inn?y-70:y,z);nr.push(...nor(x,z,fs,raw))}
   for(let j=0;j<fh-1;j++)for(let i=0;i<fw-1;i++){const a=j*fw+i;ix.push(a,a+fw,a+1,a+1,a+fw,a+fw+1)}
@@ -93,7 +109,7 @@ export function weld(g){const A=Object.entries(g.attributes).filter(([,a])=>!a.i
  if(keep.length>n*.9)return g;for(const[k,a]of A){const s=a.itemSize,o=new a.array.constructor(keep.length*s);keep.forEach((i,j)=>{for(let q=0;q<s;q++)o[j*s+q]=a.array[i*s+q]});g.setAttribute(k,new T.BufferAttribute(o,s,a.normalized))}
  const m=ix?ix.count:n,I=keep.length>65535?new Uint32Array(m):new Uint16Array(m);for(let i=0;i<m;i++)I[i]=map[ix?ix.getX(i):i];g.setIndex(new T.BufferAttribute(I,1));return g}
 // pavements and kerbs per city block, for hiding the far ones
-export const walks=[],tar=[];
+export const walks=[],tar=[],lands=[];
 export function geo(p,n,i,more={}){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if(n){const a=new Int8Array(n.length/3*4);for(let q=0,j=0;q<n.length;q+=3,j+=4){a[j]=Math.round(n[q]*127);a[j+1]=Math.round(n[q+1]*127);a[j+2]=Math.round(n[q+2]*127)}g.setAttribute('normal',new T.BufferAttribute(a,4,true))}for(const k in more)g.setAttribute(k,new T.Float32BufferAttribute(more[k][0],more[k][1]));if(i)g.setIndex(i);return g}
 
 // ---------- roads ----------

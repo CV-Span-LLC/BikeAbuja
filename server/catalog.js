@@ -12,7 +12,7 @@ export const BIKES = { road: 'Zuma R1 (road)', electric: 'Jabi E (electric)', bm
 export const FEATURES = {
   garage: 'Opened the bike garage', bike: 'Changed bike', paint: 'Changed bike colour', outside: 'Used the outside view', auto: 'Used Follow the road', bell: 'Rang the bell',
   assist: 'Changed motor assist', hop: 'Hopped (BMX)', map: 'Opened the city map', time: 'Changed the time of day', day: 'Changed the day', pause: 'Paused', menu: 'Opened the menu',
-  mute: 'Turned sound off', convoy: 'Met a VIP convoy', ambulance: 'Met an ambulance', bullion: 'Met a bullion van', fire: 'Met a fire engine', gfx: 'Graphics chip gave up',
+  mute: 'Turned sound off', convoy: 'Met a VIP convoy', ambulance: 'Met an ambulance', bullion: 'Met a bullion van', fire: 'Met a fire engine', gfx: 'Graphics chip gave up', light: 'Switched to light graphics',
   hidden: 'Opened the hidden places list', found: 'Found a hidden place', track: 'Marked a hidden place on the map'
 }
 export const TIMES = ['Morning', 'Afternoon', 'Golden hour', 'Night']

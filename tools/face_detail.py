@@ -15,7 +15,7 @@ def forehead(f):
             if q[t].all():dr.polygon([tuple(uv[i]) for i in t],fill=255)
         print(f.split('/')[-1],int(q.sum()))
     open(f,'wb').write(b)
-for f in('people.bin','okada2.bin'):forehead(sys.argv[3]+'/'+f)
+for f in('../../tools/source/people.bin','okada2.bin'):forehead(sys.argv[3]+'/'+f)  # then pack_people.py
 fm=blur(np.asarray(mask,'f4')/255,3);fm=np.clip(fm*4,0,1);s=(slice(1024,1536),slice(2048,3072));g=L[s].mean(2);near=np.median(g[115:135,480:545]);top=np.median(g[mask_:=np.asarray(mask)>0]);L[s]*=(1+(near/top-1)*fm)[...,None];A[s]=A[s]*(1-fm)+.5*fm
 # head cell, lips: centre and half size, eye picture: box and how much to lift it
 F={'m15':(1024,1024,(517,205,42,13),(195,430,390,512,2.6)),'m04':(1024,1536,(517,210,44,14),(195,430,390,512,2.6)),'m17':(2048,1024,(517,208,42,12),(100,317,205,415,3.6)),'f08':(2048,1536,(517,207,52,14),(195,430,390,512,2.6)),'f11':(3072,1024,(511,208,53,14),(195,430,390,512,2.6))}
