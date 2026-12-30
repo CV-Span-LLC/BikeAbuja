@@ -15,6 +15,8 @@ ENV NODE_ENV=production HOST=0.0.0.0 PORT=8096 DATA_FILE=/data/ride.db
 COPY package.json ./
 COPY server server
 COPY admin admin
+# The server reads place names and roads from the game's own map.
+COPY public/data/city.json public/data/roads.bin public/data/
 COPY --from=build /app/dist dist
 RUN mkdir -p /data && chown node:node /data
 USER node
