@@ -135,3 +135,13 @@ test('a visitor behind Cloudflare is told apart, and nobody else can pretend to 
   assert.equal(visitor(h('172.70.1.2', '105.112.0.9'), '127.0.0.1', false), '127.0.0.1')
   assert.equal(visitor({}, '10.0.0.1', true), '10.0.0.1')
 })
+
+test('the car sizes the game knows from the start match the car files', async () => {
+  const { gunzipSync } = await import('node:zlib'), dir = new URL('../public/cars/', import.meta.url)
+  const { SIZE, FIRST, LATER } = await import('../src/cars.js'), all = [...FIRST, ...LATER()]
+  assert.deepEqual(Object.keys(SIZE).sort(), all.sort())
+  for (const k of all) {
+    let b = readFileSync(new URL(k + '.bin', dir)); if (b[0] === 0x1f && b[1] === 0x8b) b = gunzipSync(b)
+    const h = JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()); assert.deepEqual(SIZE[k], [h.L, h.W, h.H], k)
+  }
+})

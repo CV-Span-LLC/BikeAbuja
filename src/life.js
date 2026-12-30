@@ -5,11 +5,11 @@ import{W,height,rng,lerp,clamp,roadsAt,inside,collide,bytes}from'./world.js';
 import{addPost,setSigns,eachPost}from'./posts.js';
 import{approaches,light}from'./signals.js';
 import{patch,U,weld}from'./ground.js';
-import{styles}from'./cars.js';
+import{styles,realCar,loadCars,forget,FIRST,LATER,baseOf,sizeOf}from'./cars.js';
 import{makePlates}from'./plates.js';
 import{freeStand}from'./places.js';
 import{lots,drawHoses,inLane}from'./fuel.js';
-import{makeParked,updateParked,near as standing}from'./parked.js';
+import{makeParked,updateParked,near as standing,fitParked,standBy}from'./parked.js';
 import{holeAt,rutAt}from'./holes.js';
 import{keke,okada,bikeMat,SEATS}from'./bikes.js';
 const paint=(g,c,m=0)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const n=g.attributes.position.count,a=new Float32Array(n*3),k=new Float32Array(n).fill(m);const q=new T.Color(c);for(let i=0;i<n;i++)a.set([q.r,q.g,q.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.setAttribute('aM',new T.BufferAttribute(k,1));return g};
@@ -23,6 +23,9 @@ RICH=['gwagon','gwagon','cruiser','cruiser','prado','prado','range','range','ml'
 export const posh=(x,z)=>{let a='',b=1e9;for(const q of W.areas){const d=Math.hypot(q.p[0]-x,q.p[1]-z);if(d<b){b=d;a=q.n}}return POSH[a]||0};
 export const sporty={d:1e9,x:0,z:0,v:0,vx:0,vz:0};// the nearest sports car on the move, for its engine note
 let fleet=[],nodes=new Map,Rr=rng(77);
+// which kinds have their body; until then another of about the same build stands in
+const has=[],late=k=>!!sizeOf(k)&&!FIRST.includes(baseOf(k)),SEDAN=['camry07','corolla03','p406'].map(k=>KI[k]),TALL=['sportage','camry07','corolla03','sportage','p406'].map(k=>KI[k]);
+export const standIn=(t,n)=>{if(has[t])return t;const k=KIND[t][0];if(k=='taxi2')return KI.taxi;const L=DIM[t][2]>1.6?TALL:SEDAN;return L[n%L.length]};
 const key=p=>Math.round(p.x*5)+','+Math.round(p.z*5);
 const pos=(r,s,dir,lane,o={})=>{let k=0;const P=r.p;while(k<P.length-2&&P[k+1].s<s)k++;const a=P[k],b=P[k+1],l=b.s-a.s||1,t=clamp((s-a.s)/l,0,1);let dx=(b.x-a.x)/l*dir,dz=(b.z-a.z)/l*dir;const f=lerp(a.o,b.o,t);o.dx=dx;o.dz=dz;o.x=lerp(a.x,b.x,t)-dz*lane;o.z=lerp(a.z,b.z,t)+dx*lane;o.y=(f>.3?height(lerp(a.x,b.x,t),lerp(a.z,b.z,t)):height(o.x,o.z))+f+.13;const T=a.tp;if(T&&f>.3&&Math.abs(lane)<=r.w/2){const n=T.length/2-1,q=t*n,i=Math.min(n-1,q|0),g=q-i;o.y=lerp(lerp(T[i*2],T[i*2+2],g),lerp(T[i*2+1],T[i*2+3],g),lane*dir/r.w+.5)-(r.c>=2?.01:-.05)}return o};
 // a point that runs ahead of the bike along the road network and picks the straightest way on
@@ -32,16 +35,20 @@ export function guide(G,P,L){const lane=()=>G.r.w*.27;
   if(G.s<=0||G.s>=G.r.len){const e=G.dir>0?G.r.p.at(-1):G.r.p[0];let b=null;for(const[r,s]of nodes.get(key(e))||[])for(const d of r.one?[1]:[1,-1]){if(d>0?r.len-s<Math.min(1.5,r.len*.5):s<Math.min(1.5,r.len*.5))continue;if(r===G.r&&d!==G.dir&&r.p[0].s!==s&&r.len-s<1)continue;const g=pos(r,clamp(s+d*2,0,r.len),d,0,{}),al=g.dx*G.o.dx+g.dz*G.o.dz,sc=al*2+(al>.3?r.c*.12:0)+(r.name&&r.name==G.r.name?.3:0)-(G.seen.includes(r.id)?1.6:0)-(r.len<12&&!(nodes.get(key(d>0?r.p.at(-1):r.p[0]))?.length>1)?1:0);if(!b||sc>b.sc)b={sc,r,s:s+d*.6,dir:d}}
    if(b){G.seen.push(G.r.id);if(G.seen.length>14)G.seen.shift();G.r=b.r;G.s=b.s;G.dir=b.dir}else{G.dir*=-1;G.s=clamp(G.s,.1,G.r.len-.1)}}
   pos(G.r,G.s,G.dir,lane(),G.o)}return G}
-let PH=false,tiny=[];export const parkCars=(scene,lamps,phone)=>{PH=phone;makeParked(scene,fleet,tiny,KIND,DIM,lamps,phone,posh,SPC,RICH.map(k=>KI[k]),[...nodes.values()].filter(a=>a.length<2).map(([[r,s]])=>s>r.len/2?r.p.at(-1):r.p[0]))};let solid=cars;const settle=(P,ph)=>{updateParked(P.x,P.z,ph);solid=standing.length?cars.concat(standing):cars};
+let PH=false,tiny=[];export const parkCars=(scene,lamps,phone)=>{PH=phone;standBy(standIn);makeParked(scene,fleet,tiny,KIND,DIM,lamps,phone,posh,SPC,RICH.map(k=>KI[k]),[...nodes.values()].filter(a=>a.length<2).map(([[r,s]])=>s>r.len/2?r.p.at(-1):r.p[0]))};let solid=cars;const settle=(P,ph)=>{updateParked(P.x,P.z,ph);solid=standing.length?cars.concat(standing):cars};
 export const movers=[];// everything that moves: left out of the long-range shadow map
 export function makeTraffic(scene,n,phone){
  // roundabouts: one-way pieces that keep bending the same way on a small radius
  for(const r of W.roads){r.ring=false;if(!r.one||r.c<2||r.len>520||r.len<8||r.p.length<3)continue;let t=0,ab=0;for(let i=1;i+1<r.p.length;i++){const a=r.p[i-1],b=r.p[i],c=r.p[i+1];let d=Math.atan2(c.x-b.x,c.z-b.z)-Math.atan2(b.x-a.x,b.z-a.z);d=Math.atan2(Math.sin(d),Math.cos(d));t+=d;ab+=Math.abs(d)}const R=r.len/Math.max(ab,.01);r.ring=ab>.45&&Math.abs(t)>ab*.9&&R>7&&R<85}
  for(const r of W.roads){if(r.c<2||r.len<.5)continue;for(const p of r.p)if(p.j||p===r.p[0]||p===r.p.at(-1)){const k=key(p);let a=nodes.get(k);a||nodes.set(k,a=[]);a.push([r,p.s])}}
  const inst=(g,mt)=>{if(!g.userData.lean)weld(g);const N=n+6,q=new T.InstancedMesh(g,mt,N);q.instanceColor=new T.InstancedBufferAttribute(new Float32Array(N*3).fill(1),3);q.frustumCulled=false;q.castShadow=q.receiveShadow=true;q.count=0;g.setAttribute('aSpin',new T.InstancedBufferAttribute(new Float32Array(N*4),4));scene.add(q);return q};
- makePlates(phone);const m=bikeMat(),st=styles(KIND.map(k=>k[0]).filter(k=>!/keke|okada|courier|outrider/.test(k))),bk={keke:l=>keke(l),okada:l=>okada(l),courier:l=>okada(l,'courier'),outrider:l=>okada(l,'escort')};KIND.forEach(([k],i)=>{const S=st[k]?.S;DIM[i]=S?[S.L/2+.1,S.W/2+.06,S.H]:k=='keke'?[1.45,.72,1.85]:[1.08,.40,1.85]});
- fleet=[0,1].flatMap(l=>KIND.map(([k])=>st[k]?inst(l?st[k].far:st[k].geo,st[k].mat):inst(bk[k](l),m)));movers.push(...fleet);tiny=KIND.map(([k])=>st[k]?.tiny?{geometry:st[k].tiny,material:st[k].mat}:null);
+ makePlates(phone);const m=bikeMat(),st=styles(KIND.map(k=>k[0]).filter(k=>!/keke|okada|courier|outrider/.test(k)&&!late(k))),none=new T.MeshBasicMaterial,empty=()=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(9),3));g.userData.lean=1;return g},bk={keke:l=>keke(l),okada:l=>okada(l),courier:l=>okada(l,'courier'),outrider:l=>okada(l,'escort')};KIND.forEach(([k],i)=>{const z=late(k)&&sizeOf(k),S=z?{L:z[0],W:z[1],H:z[2]}:st[k]?.S;has[i]=!z;DIM[i]=S?[S.L/2+.1,S.W/2+.06,S.H]:k=='keke'?[1.45,.72,1.85]:[1.08,.40,1.85]});
+ fleet=[0,1].flatMap(l=>KIND.map(([k],i)=>has[i]?st[k]?inst(l?st[k].far:st[k].geo,st[k].mat):inst(bk[k](l),m):inst(empty(),none)));movers.push(...fleet);tiny=KIND.map(([k],i)=>!has[i]?{geometry:empty(),material:none}:st[k]?.tiny?{geometry:st[k].tiny,material:st[k].mat}:null);
  for(let i=0;i<n+6;i++)cars.push({slot:i>=n,t:0,o:{x:1e9,z:1e9,y:0,dx:0,dz:1},dead:true})}
+// The other bodies, the commonest first, two files at a time and one body a turn, so the ride stays smooth.
+export async function joinCars(idle=()=>new Promise(r=>setTimeout(r,250))){const w=K=>KIND.reduce((a,[k,s])=>baseOf(k)==K?a+s:a,0),todo=LATER().sort((a,b)=>w(b)-w(a)),tries={};let busy=Promise.resolve();
+ const fit=async K=>{for(let i=0;i<NK;i++){const k=KIND[i][0];if(has[i]||baseOf(k)!=K)continue;await idle();const c=realCar(k);if(!c)continue;[c.geo,c.far].forEach((g,l)=>{const q=fleet[i+l*NK],old=q.geometry;g.setAttribute('aSpin',old.attributes.aSpin);q.geometry=g;q.material=c.mat;old.deleteAttribute('aSpin');old.dispose()});fitParked(i,[c.geo,c.far,c.tiny],c.mat);has[i]=true}forget(K)};
+ const run=async()=>{for(let K;K=todo.shift();){if(await loadCars([K]))await(busy=busy.then(()=>fit(K)));else if((tries[K]=(tries[K]||0)+1)<4){await new Promise(r=>setTimeout(r,4000));todo.push(K)}}};await Promise.all([run(),run()]);performance.mark('all cars')}
 const M4=new T.Matrix4,Q=new T.Quaternion,E=new T.Euler(0,0,0,'YXZ'),V=new T.Vector3,ONE=new T.Vector3(1,1,1),C=new T.Color;let started=false;
 // ---------- traffic ----------
 // Vehicles steer like vehicles: a point runs ahead along the lane and the body chases it with a limited turning circle.
@@ -78,7 +85,7 @@ const ride=(c,ds,fine)=>{const s=Math.sin(c.h),k=Math.cos(c.h),e=c.L*.62,w=c.W*.
  if(fine&&!c.two){const a=at(e,w),b=at(e,-w),d=at(-e,w),g=at(-e,-w);f=(a+b)/2;r=(d+g)/2;z=Math.atan2((a+d-b-g)/2,2*w)}else{f=at(e,0);r=at(-e,0)}
  let y=Math.max((f+r)/2,at(0,0)-.03);if(Math.abs(y-c.o.y)>1.6)y=c.o.y;const new_=c.gy===undefined,q=(a,b,n)=>new_?b:lerp(a,b,1-Math.exp(-ds*n));c.gy=q(c.gy,y,y>c.gy?6:3);c.rx=q(c.rx,-Math.atan2(f-r,2*e),3);c.rz=q(c.rz,z,3);c.sy=c.gy+.005};
 const cvLane=r=>r.one?lanes(r)[0]:r.w*.05,CVV=[0,0,11,13,15,17.5];
-export function startConvoy(P,kind='vip'){if(conv.on)return false;conv.kind=kind;conv.E=EV[kind];const near=roadsAt(P.x,P.z,16).filter(h=>h.r.c>=2&&h.r.len>12&&Math.abs(h.y-P.y)<3).sort((a,b)=>(a.r.c<3)-(b.r.c<3)||a.d-b.d);for(const own of near)if(routeConvoy(P,own))return true;return false}
+export function startConvoy(P,kind='vip'){if(conv.on||EV[kind].who.some(w=>!has[KI[w[0]]]))return false;conv.kind=kind;conv.E=EV[kind];const near=roadsAt(P.x,P.z,16).filter(h=>h.r.c>=2&&h.r.len>12&&Math.abs(h.y-P.y)<3).sort((a,b)=>(a.r.c<3)-(b.r.c<3)||a.d-b.d);for(const own of near)if(routeConvoy(P,own))return true;return false}
 function routeConvoy(P,own){const al=own.dx*Math.sin(P.h)-own.dz*Math.cos(P.h)>0?1:-1;
  for(const dir of own.r.one?[1]:Rr()<.6?[al,-al]:[-al,al]){const D=175;let r=own.r,d=dir,need=D-(d>0?own.s:r.len-own.s),legs=[{r,dir,s:d>0?0:r.len,e:d>0?r.len:0}];
   for(let g=0;need>0&&g<30;g++){const n0=d>0?r.p[0]:r.p.at(-1),o={...pt(r,d>0?Math.min(1,r.len/2):Math.max(r.len-1,r.len/2),d,0,{})};let b=null;for(const[q,qs]of nodes.get(key(n0))||[]){if(q===r||q.c<2)continue;for(const e of q.one?[1]:[1,-1]){if((e>0?qs:q.len-qs)<3)continue;const h=pt(q,clamp(qs-e*2,0,q.len),e,0,tB),a=h.dx*o.dx+h.dz*o.dz;if(a<.3)continue;const sc=a*2+q.c*.1;if(!b||sc>b.sc)b={sc,q,qs,e}}}
@@ -115,11 +122,11 @@ function atPump(c,dt,P){const F=c.fuel;F.lag=Math.max(0,(F.lag||0)-dt);if(F.st==
  if(c.q[0].r.pump){c.idle=c.jam=0;if(c.fuel?.st!=2)c.loop=0;c.over=0;c.slip=null;c.dodge-=clamp(c.dodge,-1.5*dt,1.5*dt)}}
 // some cars are already at the pumps when a station comes into range
 function seat(P,first){const L=[];for(const l of lots){const d=Math.hypot(l.s.x-P.x,l.s.z-P.z);if(d>(first?9:200)&&d<(first?330:400)&&guests(l)<Math.min(3,l.bays.length+1))L.push(l)}if(!L.length||Rr()<.35)return null;const l=L[Rr()*L.length|0],g=freeBay(l);return g&&Math.hypot(l.s.x-P.x,l.s.z-P.z)>9?g:null}
-function sitDown(c,P,g){const b=g.b;c.s=b.stops[g.i];const B={r:b.r,dir:1,lane:0,s:c.s,e:b.r.len},t=Rr()*17|0;c.q=[B,backOn(b)];c.dodge=0;pos(b.r,c.s,1,0,c.o);const x=c.o.x,z=c.o.z,h=Math.atan2(c.o.dx,c.o.dz);c.t=t;[c.L,c.W]=DIM[t];if(Math.hypot(x-P.x,z-P.z)<5||folk.some(f=>f.on&&overlap(x,z,h,c.L+.2,c.W+.2,f.x,f.z,0,.25,.25))||cars.some(k=>k!==c&&!k.dead&&overlap(x,z,h,c.L+.3,c.W+.2,k.sx,k.sz,k.h,k.L,k.W)))return false;
+function sitDown(c,P,g){const b=g.b;c.s=b.stops[g.i];const B={r:b.r,dir:1,lane:0,s:c.s,e:b.r.len},t=standIn(Rr()*17|0,Rr()*9|0);c.q=[B,backOn(b)];c.dodge=0;pos(b.r,c.s,1,0,c.o);const x=c.o.x,z=c.o.z,h=Math.atan2(c.o.dx,c.o.dz);c.t=t;[c.L,c.W]=DIM[t];if(Math.hypot(x-P.x,z-P.z)<5||folk.some(f=>f.on&&overlap(x,z,h,c.L+.2,c.W+.2,f.x,f.z,0,.25,.25))||cars.some(k=>k!==c&&!k.dead&&overlap(x,z,h,c.L+.3,c.W+.2,k.sx,k.sz,k.h,k.L,k.W)))return false;
  Object.assign(c,{h,sx:x,sz:z,sy:c.o.y,gy:undefined,two:false,fast:1,over:0,col:PCOL[Rr()*PCOL.length|0],pl:Rr()*24|0,dead:false,v:0,want:3.4,jam:0,pw:0,back:0,idle:0,asked:0,slip:null,n:0,saw:false,hc:1+Rr()*2,by:null,wait:0,no:b.lot,fuel:{bay:b,i:g.i,leg:B,st:1,t:3+Rr()*26,w:0}});return true}
 function spawn(c,P,first){c.fuel=c.no=null;{const g=lots.length&&seat(P,first);if(g&&sitDown(c,P,g))return}for(let q=0;q<16;q++){const a=Rr()*6.283,d=first?22+Rr()*300:190+Rr()*180,h=roadsAt(P.x+Math.cos(a)*d,P.z+Math.sin(a)*d,14).filter(h=>h.r.c>=2&&h.r.len>14);if(!h.length)continue;const g=h[Rr()*h.length|0],r=g.r;if(r.c==2&&Rr()<.5)continue;
   const dir=r.one?1:Rr()<.5?-1:1,ls=lanes(r);c.s=clamp(g.s,2,r.len-2);c.q=[leg(r,dir,ls[Rr()*ls.length|0],c.s)];c.dodge=0;pos(r,c.s,dir,c.q[0].lane,c.o);c.h=Math.atan2(c.o.dx,c.o.dz);
-  let u=Rr()*TOT;c.t=0;while(c.t<NK-1&&(u-=KIND[c.t][1])>0)c.t++;{const w=posh(c.o.x,c.o.z),u=Rr();if(u<w)c.t=Rr()<.5?KI.ferrari:KI.lambo;else if(u<w*2.7)c.t=KI[RICH[Rr()*RICH.length|0]]}c.fast=flashy(c.t)?1.22:1;[c.L,c.W]=DIM[c.t];c.two=c.t>=KI.keke;c.over=0;const x=c.o.x,z=c.o.z;
+  let u=Rr()*TOT;c.t=0;while(c.t<NK-1&&(u-=KIND[c.t][1])>0)c.t++;{const w=posh(c.o.x,c.o.z),u=Rr();if(u<w)c.t=Rr()<.5?KI.ferrari:KI.lambo;else if(u<w*2.7)c.t=KI[RICH[Rr()*RICH.length|0]]}if(!has[c.t])c.t=standIn(c.t,Rr()*9|0);c.fast=flashy(c.t)?1.22:1;[c.L,c.W]=DIM[c.t];c.two=c.t>=KI.keke;c.over=0;const x=c.o.x,z=c.o.z;
   if(Math.hypot(x-P.x,z-P.z)<14||cars.some(k=>k!==c&&!k.dead&&Math.hypot(k.sx-x,k.sz-z)<Math.max(9.5,c.L+k.L+3))||c.L>5&&r.c<3||cars.reduce((m,k)=>m+(k!==c&&!k.dead&&Math.hypot(k.sx-x,k.sz-z)<60),0)>8||folk.some(f=>f.on&&Math.hypot(f.x-x,f.z-z)<4.5)||roadsAt(x,z,0).some(h=>h.r!==r&&h.r.c>1&&Math.abs(h.dx*c.o.dx+h.dz*c.o.dz)<.8))continue;
   c.sx=x;c.sz=z;c.sy=c.o.y;c.gy=undefined;{const k=KIND[c.t][0],pick=a=>a[Rr()*a.length|0];c.col=c.t==KI.ferrari?(Rr()<.7?'#c40d14':pick(SPC)):flashy(c.t)?pick(SPC):/taxi/.test(k)?'#1f7a45':k=='van'?'#eceae2':k=='citybus'?pick(['#e2c61f','#b5161d','#b5161d','#1c7a45']):k=='coaster'?pick(['#f3f3ef','#f3f3ef','#ece6d4','#dfe4e6']):k=='courier'?pick(['#c8451b','#e8a21c','#1c7a48','#a3182a','#1b4fae']):/range|cruiser|hilux|prado|gwagon|x5|ml|glc|ghost|highlander/.test(k)?pick(BIG):pick(PCOL);c.pl=/taxi|bus|coaster/.test(k)||k=='van'||k=='keke'?24+(Rr()*4|0):/cruiser|hilux|prado/.test(k)&&Rr()<.3?28+(Rr()*4|0):Rr()*24|0}c.dead=false;c.v=5;c.jam=c.pw=c.back=c.idle=c.asked=0;c.slip=null;c.n=0;c.saw=false;c.hc=1+Rr()*2;c.want=c.fast*[0,0,6.5,9,11.5,13.5][r.c]*(.8+Rr()*.35)*(r.dirt?.62:1-.35*(r.bad||0));return}c.dead=true}
 const brakeTo=(gap,vk=0,b=3.4)=>gap<=0?Math.max(0,vk*.8-.2):Math.sqrt(vk*vk+2*b*gap);
