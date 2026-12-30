@@ -13,7 +13,7 @@ export const slabAt=(x,z)=>.006+.0036*Math.sin(x*1.7+z*.9)*Math.sin(z*1.9-x*.6)+
 export const holes=[];const G=new Map,C=8,gk=(i,j)=>i*8192+j;
 export function wearRoads(){const R=rng(404),D=rng(911);
  for(const r of W.roads){const m=r.p[r.p.length>>1];let a=null,bd=1e9;for(const q of W.areas){const d=Math.hypot(q.p[0]-m.x,q.p[1]-m.z);if(d<bd){bd=d;a=q.n}}
-  const w=WEAR[a]??.5,u=R();r.bad=r.c<1||r.lift?0:r.c<=2?clamp(w*(u<.25?.12:.45+.75*u),0,1):r.c==3?w*.22*u:0;
+  const w=WEAR[a]??.5,u=R();r.bad=r.c<1||r.lift||r.park?0:r.c<=2?clamp(w*(u<.25?.12:.45+.75*u),0,1):r.c==3?w*.22*u:0;
   if(r.c==2&&!r.lift&&!r.one&&!r.name&&r.len>45&&r.p.every(p=>p.o<.05)&&D()<(EARTH[a]||0)){r.dirt=true;continue}
   if(r.bad<.12)continue;let s=4+R()*20;while(s<r.len-4){let k=0;while(k<r.p.length-2&&r.p[k+1].s<s)k++;const a=r.p[k],b=r.p[k+1],t=clamp((s-a.s)/(b.s-a.s||1),0,1);
    if(a.o<.15&&b.o<.15){const n=R()<.3?2+(R()*3|0):1;for(let q=0;q<n;q++){const l=b.s-a.s||1,dx=(b.x-a.x)/l,dz=(b.z-a.z)/l,o=(R()-.5)*(r.w-1.3),e=q?(R()-.5)*3:0,x=lerp(a.x,b.x,t)+dx*e-dz*o,z=lerp(a.z,b.z,t)+dz*e+dx*o,rad=.22+R()**1.7*.62*(.6+.5*r.bad),dep=.035+rad*.09+R()*.03;

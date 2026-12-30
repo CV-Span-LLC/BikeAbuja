@@ -3,6 +3,7 @@
 // The solid part of a fence joins W.fences (drawn far away by buildings.js); pillars, railings, wires, gates and gatehouses are built for the
 // blocks near the rider and thrown away behind them.
 import * as T from 'three';
+import{PAID}from'./park.js';
 import{W,height,roadsAt,inside,rng}from'./world.js';
 import{obb}from'./buildings.js';
 import{addPost}from'./posts.js';
@@ -60,8 +61,8 @@ const r1=v=>Math.round(v*10)/10,r3=v=>Math.round(v*1e3)/1e3;
 export const packSecure=()=>({lines:lines.map(l=>[...l.p[0].map(r1),...l.p.at(-1).map(r1),l.s,l.c,IRON.indexOf(l.iron)]),gates:gates.map(g=>[r1(g.x),r1(g.z),r3(g.nx),r3(g.nz),r1(g.w),r1(g.d),g.home?1:0,g.col,g.home?HOME.indexOf(g.iron):IRON.indexOf(g.iron),g.home?g.k:g.big?1:0,r1(g.m||0),g.b?.id??-1]),yards:yards.filter(y=>y.g).map(y=>[...y.p.flat().map(r1),gates.indexOf(y.g)])});
 const HOME=['#1d2023','#4b2a1c','#23402f','#23375c','#e4e1d8','#7a1f1a'];
 export function raiseSecure(first){const homes=W.fences.length;first?.();if(!PLAN)return;const G=[],byId=new Map(W.blds.map(b=>[b.id,b]));
- for(const[x,z,nx,nz,w,d,home,c,ir,k,m,id]of PLAN.gates){if(!home&&reserved(x,z)){G.push(null);continue}const g={x,z,nx,nz,cx:nz,cz:-nx,w,d,col:c,m};if(home){Object.assign(g,{home:1,k,iron:HOME[ir]});block([x-g.cx*w/2,z-g.cz*w/2,x+g.cx*w/2,z+g.cz*w/2])}else{const b=byId.get(id);Object.assign(g,{big:!!k,iron:IRON[ir],b,name:b?.name||''});post(g)}G.push(g)}
- for(const[a,b,c,d,s,cl,ir]of PLAN.lines)fence(a,b,c,d,s,cl,IRON[ir]);for(const g of G)if(g)addGate(g);
+ for(const[x,z,nx,nz,w,d,home,c,ir,k,m,id]of PLAN.gates){if(!home&&(reserved(x,z)||inside(PAID,x,z))){G.push(null);continue}const g={x,z,nx,nz,cx:nz,cz:-nx,w,d,col:c,m};if(home){Object.assign(g,{home:1,k,iron:HOME[ir]});block([x-g.cx*w/2,z-g.cz*w/2,x+g.cx*w/2,z+g.cz*w/2])}else{const b=byId.get(id);Object.assign(g,{big:!!k,iron:IRON[ir],b,name:b?.name||''});post(g)}G.push(g)}
+ for(const[a,b,c,d,s,cl,ir]of PLAN.lines)if(!inside(PAID,a,b)&&!inside(PAID,c,d))fence(a,b,c,d,s,cl,IRON[ir]);for(const g of G)if(g)addGate(g);
  for(const q of PLAN.yards){const g=G[q[8]];if(!g)continue;const p=[0,2,4,6].map(i=>[q[i],q[i+1]]),x=(p[0][0]+p[2][0])/2,z=(p[0][1]+p[2][1])/2;yards.push({p,x,z,r:Math.max(...p.map(a=>Math.max(Math.abs(a[0]-x),Math.abs(a[1]-z)))),g,b:g.b})}
  dress(homes)}
 export function planSecure(marks=MARKS,keep){const R=rng(909),t0=performance.now(),homes=W.fences.length;if(keep)addYard(keep);

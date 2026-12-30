@@ -79,7 +79,7 @@ export function wings(n){if(c&&g.m&&g.noise)for(let i=0;i<Math.min(16,6+n*2);i++
 export function thud(a){if(!c||!g.m)return;blip(92,.16,.5*a);blip(58,.24,.5*a);blip(1900,.03,.05*a,'triangle')}
 // Music heard from a place: a dance groove at the night spots, clapping and an organ outside a church. Written here, note by note, and
 // played a little ahead of time. Far away it is only the low notes. Returns the beat, so that people move in time.
-const NOTE=n=>440*2**((n-69)/12),TUNE={joint:{bpm:108,vol:1},church:{bpm:92,vol:.9}};
+const NOTE=n=>440*2**((n-69)/12),TUNE={joint:{bpm:108,vol:1},church:{bpm:92,vol:.9},fair:{bpm:138,vol:.34}};
 export function tunes(kind,d,pan=0){if(!c||!g.m||c.state!='running')return;const M=g.mus||=(()=>{const v=c.createGain(),f=c.createBiquadFilter(),p=c.createStereoPanner();v.gain.value=0;f.type='lowpass';f.Q.value=.4;f.frequency.value=500;f.connect(v).connect(p).connect(g.m);return{v,f,p,kind:null,next:0,step:0,t0:0}})(),t=c.currentTime;
  if(!kind||d>150){M.v.gain.setTargetAtTime(0,t,.4);if(M.kind&&(M.off||=t)<t-2)M.kind=null;if(!kind)return M.kind?(t-M.t0)/60*TUNE[M.kind].bpm:undefined}else M.off=0;
  if(kind&&M.kind!=kind){M.kind=kind;M.step=0;M.t0=M.next=t+.08}const T=TUNE[M.kind],st=60/T.bpm/4;if(kind){M.v.gain.setTargetAtTime(T.vol/(1+(d/13)**1.6),t,.25);M.f.frequency.setTargetAtTime(6500/(1+(d/16)**1.5)+190,t,.25);M.p.pan.setTargetAtTime(Math.max(-1,Math.min(1,pan))*Math.min(1,d/12)*.8,t,.15)}
@@ -93,6 +93,7 @@ export function tunes(kind,d,pan=0){if(!c||!g.m||c.state!='running')return;const
    if([0,3,6,10,13].includes(i))O(at,NOTE(root-(i==10?-7:i==13?-12:0)-12),.24,.62,'triangle',0,520);
    if(i==4||i==7||i==14)for(const n of ch)O(at,NOTE(n),.16,.085,'sawtooth',0,1900);
    const L=[[0,76],[3,79],[6,76],[8,74],[11,72],[14,69]],K=[[2,72],[5,74],[8,76],[10,79],[13,81]];for(const[k,n]of bar%8<4?(bar%2?K:L):bar%4==3?K:[])if(k==i)O(at,NOTE(n),.30,.16,'sine',0),O(at,NOTE(n+12),.10,.05,'sine')}
+  else if(M.kind=='fair'){const w=M.step%12,br=Math.floor(M.step/12),r=[48,43,48,41,48,43,43,48][br%8],c3=[[64,67,72],[62,67,71],[64,67,72],[65,69,72],[64,67,72],[62,67,71],[65,67,71],[64,67,72]][br%8];if(w==0)O(at,NOTE(r),.26,.34,'triangle',0,420);if(w==4||w==8)for(const n of c3)O(at,NOTE(n),.13,.05,'triangle',0,1800);const T3=[[[0,79],[4,76],[8,79]],[[0,83],[6,81],[8,79]],[[0,76],[4,79],[8,84]],[[0,81],[8,77]],[[0,79],[4,84],[8,88]],[[0,86],[4,83],[8,79]],[[0,77],[4,79],[8,83]],[[0,84]]][br%8];for(const[k,n]of T3)if(k==w){O(at,NOTE(n),.30,.10,'sine');O(at,NOTE(n+12),.16,.03,'sine')}}
   else{const ch=[[60,64,67,72],[60,65,69,72],[59,62,67,71],[60,64,67,72]][bar%4],b=[36,41,43,36][bar%4];if(i==0)for(const n of ch)for(const[m,a]of[[1,.085],[2,.045],[3,.018]])O(at,NOTE(n)*m,st*15.5,a,'sine');if(i==0||i==8)O(at,NOTE(b),st*7,.36,'triangle',0,380);
    if(i==4||i==12)for(let k=0;k<4;k++)N(at+k*.009,.06,1250+k*260,.42,1.1);if(!(i&1))N(at,.05,7400,i%4==2?.22:.10,2);if(i==0||i==6&&bar%2)O(at,105,.2,.55,'sine',50);
    const L=[[0,76],[4,79],[6,76],[8,72],[12,74]],K=[[0,77],[4,81],[8,79],[12,76]],Q=[[0,74],[4,79],[8,77],[10,76],[12,74]];for(const[k,n]of[L,K,Q,[[0,72],[8,76]]][bar%4])if(k==i)O(at,NOTE(n),st*3.6,.11,'triangle',0,2400)}

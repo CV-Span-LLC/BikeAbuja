@@ -1,4 +1,5 @@
 // Loads the city data and answers "how high is the ground / which road is this / is there a wall here".
+import{shapePark}from'./park.js';
 export const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -37,6 +38,7 @@ export async function load(onProgress){
  for(let i=0;i<n;i++){const f=[0,2,4,6].map(k=>d.getInt16(4+i*8+k,true)/S+(k%4?0:CX));W.fences.push(f);W.fh.add(Math.min(f[0],f[2])-1,Math.min(f[1],f[3])-1,Math.max(f[0],f[2])+1,Math.max(f[1],f[3])+1,f)}
  d=new DataView(trees);n=d.getUint32(0,true);W.trees=[];
  for(let i=0;i<n;i++){const q=4+i*6;W.trees.push({x:d.getInt16(q,true)/S+CX,z:d.getInt16(q+2,true)/S,k:d.getUint8(q+4),s:d.getUint8(q+5)/100})}
+ shapePark(W,height,inside,r=>{for(let k=0;k+1<r.p.length;k++){const a=r.p[k],b=r.p[k+1],m=r.w/2+4;W.rh.add(Math.min(a.x,b.x)-m,Math.min(a.z,b.z)-m,Math.max(a.x,b.x)+m,Math.max(a.z,b.z)+m,{r,k,a,b})}});
  erode();ponds();level()}
 // Where two roads touch at nearly the same height they must be one surface: the smaller one takes the height of the bigger one for as long as
 // they touch, then goes back to its own height at an easy slope. The map data only knows heights at a few points, which left steps and ridges

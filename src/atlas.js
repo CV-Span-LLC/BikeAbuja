@@ -1,7 +1,7 @@
 // One picture that holds every sign, shop window and poster of src/places.js. cell() draws into it and says where the drawing sits.
 import * as T from 'three';
 import{rng}from'./world.js';
-export function makeAtlas(phone){const S=phone?.5:1,W=2048,H=7680,cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const c=cv.getContext('2d');c.scale(S,S);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+export function makeAtlas(phone){const S=phone?.5:1,W=2048,H=8192,cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const c=cv.getContext('2d');c.scale(S,S);c.fillStyle='#fff';c.fillRect(0,0,W,H);
  const rows=new Map;let top=40,lost=0;// the first 40 lines stay white: plain surfaces read their colour from there
  const cell=(w,h,draw)=>{let r=rows.get(h);if(!r||r.x+w+8>W){r={x:4,y:top+4};if(top+h+8>H){lost++;return[0,0,.001,.001]}top+=h+8;rows.set(h,r)}const x=r.x,y=r.y;r.x+=w+8;c.save();c.beginPath();c.rect(x-3,y-3,w+6,h+6);c.clip();c.translate(x,y);draw(c,w,h);c.restore();return[x/W,1-(y+h)/H,(x+w)/W,1-y/H]};
  const fit=(s,w,px,f='700')=>{do c.font=`${f} ${px}px Overpass,"Helvetica Neue",Arial,sans-serif`;while(c.measureText(s).width>w&&(px-=2)>12);return px};

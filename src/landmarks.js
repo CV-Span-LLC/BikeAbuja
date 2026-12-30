@@ -62,4 +62,4 @@ export function makeLandmarks(scene){
  const fm=F.mesh(facade);scene.add(fm);
  const w=(k,n,h)=>{const b=W.blds.find(b=>b.name==n);if(b)PLACES[k]=[b.x,b.z,h??b.h]};w('ship','Ship House');w('hilton','Transcorp Hilton Hotel');w('silver','Silverbird Cinemas & Shopping Centre');w('banex','Old Banex Plaza');w('cbn','Central Bank of Nigeria (old building');w('ceddi','Ceddi Plaza');
  w('jabi','Jabi Lake Mall');
- PLACES.utako=[...XZ(9.068960,7.436647),7];PLACES.mabushi=[...XZ(9.08657,7.45651),7];PLACES.wuse=[...XZ(9.06862,7.46601),8];PLACES.villa=[...XZ(9.0833,7.5341),300];PLACES.area1=[...XZ(9.0249,7.4720),12]}
+ PLACES.wonder=[-4257,2001,15];PLACES.utako=[...XZ(9.068960,7.436647),7];PLACES.mabushi=[...XZ(9.08657,7.45651),7];PLACES.wuse=[...XZ(9.06862,7.46601),8];PLACES.villa=[...XZ(9.0833,7.5341),300];PLACES.area1=[...XZ(9.0249,7.4720),12]}

@@ -5,7 +5,7 @@ const city = JSON.parse(readFileSync(new URL('../public/data/city.json', import.
 export const PLACES = {
   gate: 'Abuja City Gate', mosque: 'National Mosque', church: 'National Christian Centre', assembly: 'National Assembly', fountain: 'Unity Fountain',
   hilton: 'Transcorp Hilton, Maitama', wtc: 'World Trade Centre', tower: 'Millennium Tower', nnpc: 'NNPC Towers', ship: 'Ship House, Area 10',
-  stadium: 'National Stadium', wuse: 'Wuse Market', banex: 'Banex, Wuse II', utako: 'Utako Market', mabushi: 'Mabushi', jabi: 'Jabi Lake Mall', villa: 'Asokoro, under Aso Rock', silver: 'Silverbird, CBD',
+  stadium: 'National Stadium', wuse: 'Wuse Market', banex: 'Banex, Wuse II', utako: 'Utako Market', mabushi: 'Mabushi', jabi: 'Jabi Lake Mall', wonder: 'Wonderland', villa: 'Asokoro, under Aso Rock', silver: 'Silverbird, CBD',
   map: 'A street picked on the map', hidden: 'Started near a hidden place'
 }
 export const BIKES = { road: 'Zuma R1 (road)', electric: 'Jabi E (electric)', bmx: 'Garki 20 (BMX)', track: 'Aso Pista (fixed gear)' }

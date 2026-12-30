@@ -16,8 +16,9 @@ export async function sharpenSurfaces(R,size=1024){for(const[k,u]of[['c',U.pa],[
   const t=new T.DataArrayTexture(d,size,size,LAYERS);t.colorSpace=old.colorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.source.dataReady=false;t.needsUpdate=true;R.initTexture(t);t.source.dataReady=true;
   for(let i=0;i<LAYERS;i++){await rest();g.drawImage(im[i],0,0,size,size);im[i].close();d.set(g.getImageData(0,0,size,size).data,i*n);await rest();t.addLayerUpdate(i);t.needsUpdate=true;R.initTexture(t)}
   t.image.data=null;u.value=t;old.dispose()}}
-// a full-size copy of picture t, handed to the graphics chip in thin strips; put(copy) then takes it into use
-export async function sharpen(R,t,url,put,H=256){const im=await picture(url),W_=im.width,L=im.height,n=t.clone();n.source=new T.TextureSource({width:W_,height:L});n.source.dataReady=false;n.needsUpdate=true;await rest();R.initTexture(n);const at=new T.Vector2,s=t.clone();s.generateMipmaps=n.generateMipmaps=false;
+// a full-size copy of picture t, handed to the graphics chip in thin strips; put(copy) then takes it into use.
+// Only Chromium browsers get strips: Firefox hands over the top strip every time (white hands, wrong clothes), so others get the whole picture at once.
+export async function sharpen(R,t,url,put,H=256){const im=await picture(url),W_=im.width,L=im.height,n=t.clone();if(!navigator.userAgentData){n.source=new T.TextureSource(im);n.needsUpdate=true;await rest();R.initTexture(n);await rest();put(n);t.dispose();return}n.source=new T.TextureSource({width:W_,height:L});n.source.dataReady=false;n.needsUpdate=true;await rest();R.initTexture(n);const at=new T.Vector2,s=t.clone();s.generateMipmaps=n.generateMipmaps=false;
  for(let y=0;y<L;y+=H){const h=Math.min(H,L-y),b=await createImageBitmap(im,0,y,W_,h,{premultiplyAlpha:'none',colorSpaceConversion:'none'});await rest(30);s.source=new T.TextureSource(b);if(y+h>=L)n.generateMipmaps=true;R.copyTextureToTexture(s,n,null,at.set(0,y));b.close()}
  im.close();s.dispose();await rest();put(n);t.dispose()}
 const PH=`uniform highp sampler2DArray uPA,uPN;vec3 gN=vec3(0.);float gR=.9;
@@ -68,6 +69,7 @@ export function makeGround(scene,cover){
   vec3 cv=mix(vec3(.62,.05,0.),texture2D(uCover,cu).rgb,e.x*e.y);
   float fine=1.-smoothstep(25.,140.,d);
   float g=clamp(cv.r*1.15+(n1.r-.5)*.5+(n2.g-.5)*.5+(n3.r-.5)*.3,0.,1.);
+  {vec2 q=(p-vec2(-4158.,1838.))/vec2(84.,170.);g=clamp(g+.55*(1.-smoothstep(.82,1.06,length(q))),0.,1.);}// the park is watered
   float k1=pk(p/3.),gv=smoothstep(.45,.6,n2.a*.5+n3.g*.5);vec3 soil=mix(vec3(.36,.155,.07),vec3(.52,.30,.17),n2.r)*(.88+.24*n3.g)*mix(phA(2.,p/3.1,k1),phA(3.,p/2.3,k1),gv);vec3 sN=mix(phN(2.,p/3.1,k1),phN(3.,p/2.3,k1),gv);
   vec3 grass=mix(vec3(.17,.19,.06),vec3(.075,.135,.03),smoothstep(.3,.8,g+n1.g*.3-.15));grass=mix(grass,vec3(.33,.28,.11),smoothstep(.5,.8,n2.b)*.55);
   grass*=(.80+.40*n3.b)*mix(vec3(1.),phA(4.,p/2.2,k1),.85);vec3 rN=phN(4.,p/2.2,k1);

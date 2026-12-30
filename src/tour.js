@@ -13,6 +13,7 @@ export const TOUR={
  wuse:{d:170,e:.32,a:-1.5,k:.6,say:'Traders, traffic and tight turns around the main market.'},banex:{d:150,e:.30,a:-.9,k:.6,say:'Phone shops, plazas and the busiest lights in Wuse II.'},
  utako:{d:185,e:.30,a:-.75,k:.6,say:'Market streets, motor parks and conductors calling for passengers.'},mabushi:{d:190,e:.28,a:-1.0,k:.6,say:'Buses, red-earth side streets and the big roads out of town.'},
  jabi:{d:290,e:.30,a:-.92,k:.4,say:'The mall with its back to the water, terraces and a jetty on the bank.'},
+ wonder:{d:74,e:.17,a:-.78,k:.62,say:'Magicland today: the stone castle gate, the security check and all the rides behind it.'},
  villa:{d:330,e:.09,a:-.62,k:1,say:'Quiet hill roads with the great rock standing over them.'},silver:{d:140,e:.17,a:1.95,k:.6,say:'Cinema, shops and wide pavements in the centre.'}};
 const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
 export function makeTour(items,{arrive,calm}){let i=0,t=1,from=null,s={x:0,y:0,z:0,a:0,d:300,e:.2},turn=0,tilt=0,zoom=1,clock=0,landed=true,fresh=true;const rest=n=>{const q=items[n],c=TOUR[q.k]||TOUR.nnpc;let[x,z,h]=PLACES[q.k];if(q.k=='villa'){return{x:x*.3+q.s.x*.7,z:z*.3+q.s.z*.7,y:height(q.s.x,q.s.z)+75,a:c.a,d:c.d,e:c.e}}const o=c.o||0;return{x:x-Math.cos(c.a)*o,z:z+Math.sin(c.a)*o,y:height(x,z)+h*c.k,a:c.a,d:c.d,e:c.e}};
