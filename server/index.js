@@ -12,7 +12,7 @@ import { adminApi, Stop } from './admin.js'
 import { limiter } from './auth.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.bin': 'application/octet-stream' }
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.bin': 'application/octet-stream', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' }
 
 export function start({ file, port, host = '127.0.0.1', demo = false, proxy = false, geo = '', publicUrl = '', lock = null, quiet = false }) {
   const db = openDb(file), forceHttps = publicUrl.startsWith('https:')

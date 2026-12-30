@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'
-import { readFileSync, mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'
+import { readFileSync, mkdtempSync, existsSync, readdirSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'
 import { start } from './index.js'; import { totp } from './auth.js'; import { PLACES, BIKES } from './catalog.js'
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36'
 const A = 'harmattan-mango-lorry-3', B = 'evening-jabi-kettle-8', C = 'seven-okada-lantern-2'
@@ -108,6 +108,11 @@ test('pages come with safe headers, and private files stay private', async () =>
   const r = await fetch(srv.at + '/admin/'); assert.match(r.headers.get('content-security-policy'), /default-src 'none'/); assert.equal(r.headers.get('x-frame-options'), 'DENY'); assert.match(r.headers.get('x-robots-tag'), /noindex/)
   assert.match(await (await fetch(srv.at + '/')).text(), /name="ride-count"/)
   for (const p of ['/server-data/demo.db', '/server/demo-login.json', '/admin/../server/db.js', '/admin/%2e%2e/package.json', '/admin/..%2fpackage.json', '/package.json']) assert.equal((await fetch(srv.at + p)).status, 404, p)
+})
+test('every file of the built game is served', { skip: !existsSync(new URL('../dist/index.html', import.meta.url)) }, async () => {
+  const files = readdirSync(new URL('../dist/', import.meta.url), { recursive: true, withFileTypes: true }).filter(f => f.isFile() && !f.name.startsWith('.')), root = new URL('../dist', import.meta.url).pathname
+  assert.ok(files.length > 100)
+  for (const f of files) { const p = join(f.parentPath, f.name).slice(root.length), r = await fetch(srv.at + p, { method: 'HEAD' }); assert.equal(r.status, 200, p) }
 })
 test('the game can be locked, and the portal keeps its own sign-in', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lock-')), run = (lock, n) => start({ file: join(dir, n + '.db'), port: 0, quiet: true, lock }), as = p => ({ headers: { authorization: 'Basic ' + Buffer.from('x:' + p).toString('base64') } })
