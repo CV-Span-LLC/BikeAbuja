@@ -20,7 +20,7 @@ export async function checkPassword(pw, stored) {
 }
 const COMMON = /^(.)\1+$|password|qwerty|letmein|welcome|admin|123456|abcdef|iloveyou|abujaride/i
 export function passwordProblem(pw, email = '', name = '') {
-  if (typeof pw !== 'string' || pw.length < 12) return 'Use at least 12 characters.'
+  if (typeof pw !== 'string' || pw.length < 8) return 'Use at least 8 characters.'
   if (pw.length > 256) return 'Use 256 characters or fewer.'
   const low = pw.toLowerCase(), own = [email.split('@')[0], ...name.split(/\s+/)].filter(w => w.length > 3)
   if (own.some(w => low.includes(w.toLowerCase()))) return 'Leave your name and email out of the password.'

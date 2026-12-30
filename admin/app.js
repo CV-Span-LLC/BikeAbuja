@@ -20,7 +20,7 @@ export function form(fields, button, send, extra) {
 }
 export const field = (label, props, hint) => h('label', null, label, props.type === 'password' ? secret({ 'aria-label': label, ...props }) : h('input', { type: 'text', ...props }), hint && h('small', null, hint))
 function secret(p) { const i = h('input', { autocapitalize: 'off', spellcheck: 'false', ...p }), b = h('button', { type: 'button', 'aria-label': 'Show password', onclick: () => { const v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.textContent = v ? 'Hide' : 'Show'; b.setAttribute('aria-label', v ? 'Hide password' : 'Show password') } }, 'Show'); return h('div.pw', null, i, b) }
-export const newPassword = (name = 'password', label = 'Password') => field(label, { type: 'password', name, autocomplete: 'new-password', required: true }, 'At least 12 characters. Three or four unrelated words work well.')
+export const newPassword = (name = 'password', label = 'Password') => field(label, { type: 'password', name, autocomplete: 'new-password', required: true }, 'At least 8 characters. Three or four unrelated words work well.')
 export function dialog(title, note, body) { const d = h('dialog', { 'aria-label': title, onclose: () => d.remove() }, h('h2', null, title), note && h('p.mute', null, note), typeof body === 'function' ? body(() => d.close()) : body); document.body.append(d); d.showModal(); return d }
 // ask before something that matters; `pw` asks for the password too
 export const ask = (title, note, button, run, pw) => dialog(title, note, close => form(pw ? field('Your password', { type: 'password', name: 'password', autocomplete: 'current-password' }) : [], button, async v => { await run(v); close() }, h('button.b', { type: 'button', onclick: close }, 'Cancel')))

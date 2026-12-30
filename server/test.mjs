@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'
 import { readFileSync, mkdtempSync, existsSync, readdirSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'
-import { start } from './index.js'; import { totp } from './auth.js'; import { PLACES, BIKES } from './catalog.js'
+import { start } from './index.js'; import { totp, passwordProblem } from './auth.js'; import { PLACES, BIKES } from './catalog.js'
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36'
 const A = 'harmattan-mango-lorry-3', B = 'evening-jabi-kettle-8', C = 'seven-okada-lantern-2'
 const srv = await start({ file: ':memory:', port: 0, quiet: true }); test.after(() => srv.stop())
@@ -23,6 +23,7 @@ test('setup needs the code, then closes', async () => {
   const me = { name: 'Ada', email: 'ada@demo.test', password: A }
   assert.equal((await owner('setup', 'POST', { ...me, code: 'WRONG' })).status, 403)
   assert.equal((await owner('setup', 'POST', { ...me, code: srv.setupCode, password: 'short' })).status, 400)
+  assert.equal((await owner('setup', 'POST', { ...me, code: srv.setupCode, password: 'kq7-vmz' })).status, 400); assert.equal(passwordProblem('kq7-vmzt', 'ada@demo.test', 'Ada'), null)
   assert.equal((await owner('setup', 'POST', { ...me, code: srv.setupCode, password: 'ada-lovelace-99x' })).status, 200) // three letters are too short to count as a name
   srv.db.run("DELETE FROM admins"); assert.equal((await owner('setup', 'POST', { ...me, code: srv.setupCode })).status, 200)
   assert.match(owner.cookie, /HttpOnly; SameSite=Strict/)
