@@ -44,7 +44,7 @@ export function adminApi(db, { demo, setupCode, secure }) {
     const t = token(), now = Date.now(), life = kind === 'invite' ? INVITE : RESET
     if (kind === 'invite') db.run("DELETE FROM links WHERE kind='invite' AND email=?", mail); else db.run("DELETE FROM links WHERE kind='reset' AND admin=?", admin)
     db.run('INSERT INTO links(kind,token,email,role,admin,by_id,by_name,created,expires) VALUES(?,?,?,?,?,?,?,?,?)', kind, sha(t), mail, r || null, admin || null, me.id, me.name, now, now + life)
-    return { link: `/admin/#/${kind}/${t}`, email: mail, expires: now + life }
+    return { link: `/hub/#/${kind}/${t}`, email: mail, expires: now + life }
   }
   const findLink = (ctx, t) => {
     const b = linkTries.blocked(ctx.ip); if (b) throw wait(b)

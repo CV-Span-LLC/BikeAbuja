@@ -105,9 +105,9 @@ test('a locked-out owner can be rescued from the server', async () => {
   assert.equal((await owner('link/use', 'POST', { token: t, password: 'copper-river-stool-4' })).status, 200); assert.equal((await owner('me')).status, 200)
 })
 test('pages come with safe headers, and private files stay private', async () => {
-  const r = await fetch(srv.at + '/admin/'); assert.match(r.headers.get('content-security-policy'), /default-src 'none'/); assert.equal(r.headers.get('x-frame-options'), 'DENY'); assert.match(r.headers.get('x-robots-tag'), /noindex/)
+  const r = await fetch(srv.at + '/hub/'); assert.match(r.headers.get('content-security-policy'), /default-src 'none'/); assert.equal(r.headers.get('x-frame-options'), 'DENY'); assert.match(r.headers.get('x-robots-tag'), /noindex/)
   assert.match(await (await fetch(srv.at + '/')).text(), /name="ride-count"/)
-  for (const p of ['/server-data/demo.db', '/server/demo-login.json', '/admin/../server/db.js', '/admin/%2e%2e/package.json', '/admin/..%2fpackage.json', '/package.json']) assert.equal((await fetch(srv.at + p)).status, 404, p)
+  for (const p of ['/admin', '/admin/', '/server-data/demo.db', '/server/demo-login.json', '/hub/../server/db.js', '/hub/%2e%2e/package.json', '/hub/..%2fpackage.json', '/package.json']) assert.equal((await fetch(srv.at + p)).status, 404, p)
 })
 test('every file of the built game is served', { skip: !existsSync(new URL('../dist/index.html', import.meta.url)) }, async () => {
   const files = readdirSync(new URL('../dist/', import.meta.url), { recursive: true, withFileTypes: true }).filter(f => f.isFile() && !f.name.startsWith('.')), root = new URL('../dist', import.meta.url).pathname
@@ -119,9 +119,9 @@ test('the game can be locked, and the portal keeps its own sign-in', async () =>
   const s = await run('paper:goat', 'a'), shut = await run('', 'b')
   try {
     const no = await fetch(s.at + '/'); assert.equal(no.status, 401); assert.match(no.headers.get('www-authenticate'), /^Basic/); assert.equal((await fetch(s.at + '/data/any.bin')).status, 401); assert.equal((await fetch(s.at + '/api/t', { method: 'POST', body: JSON.stringify(base), headers: { 'user-agent': UA } })).status, 204); assert.equal(s.db.get('SELECT count(*) n FROM sessions').n, 1, 'visits count behind the lock')
-    assert.notEqual((await fetch(s.at + '/', as('paper:goat'))).status, 401); assert.equal((await fetch(s.at + '/healthz')).status, 200); assert.equal((await fetch(s.at + '/admin/')).status, 200)
+    assert.notEqual((await fetch(s.at + '/', as('paper:goat'))).status, 401); assert.equal((await fetch(s.at + '/healthz')).status, 200); assert.equal((await fetch(s.at + '/hub/')).status, 200)
     let last; for (let i = 0; i < 25; i++) last = (await fetch(s.at + '/', as('no' + i))).status; assert.equal(last, 429)
-    assert.equal((await fetch(shut.at + '/')).status, 503); assert.equal((await fetch(shut.at + '/', as(''))).status, 503); assert.equal((await fetch(shut.at + '/admin/')).status, 200)
+    assert.equal((await fetch(shut.at + '/')).status, 503); assert.equal((await fetch(shut.at + '/', as(''))).status, 503); assert.equal((await fetch(shut.at + '/hub/')).status, 200)
   } finally { await s.stop(); await shut.stop() }
 })
 

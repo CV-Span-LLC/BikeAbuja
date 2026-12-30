@@ -12,7 +12,7 @@ export function rescue(db, email) {
   db.tx(() => {
     db.run("UPDATE admins SET active=1, totp=NULL, recovery='[]' WHERE id=?", a.id); db.run('DELETE FROM logins WHERE admin=?', a.id); db.run("DELETE FROM links WHERE kind='reset' AND admin=?", a.id)
     db.run('INSERT INTO links(kind,token,email,role,admin,by_id,by_name,created,expires) VALUES(?,?,?,?,?,?,?,?,?)', 'reset', sha(t), a.email, null, a.id, a.id, 'Server', now, now + 36e5)
-  }); db.log('Server', 'Made a rescue link', a.name, ''); return '/admin/#/reset/' + t
+  }); db.log('Server', 'Made a rescue link', a.name, ''); return '/hub/#/reset/' + t
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = process.env.DATA_FILE || fileURLToPath(new URL('../server-data/ride.db', import.meta.url)), [what, x] = process.argv.slice(2)

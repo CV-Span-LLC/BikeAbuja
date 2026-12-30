@@ -14,11 +14,11 @@ The OpenStreetMap credit must stay visible (ODbL licence).
 
 ## Admin portal and visit counts
 
-One small server (`server/`, no extra packages, Node 24 or newer) serves the game at `/`, the portal at `/admin/`, and keeps the figures in one file, `server-data/ride.db`.
+One small server (`server/`, no extra packages, Node 24 or newer) serves the game at `/`, the portal at `/hub/`, and keeps the figures in one file, `server-data/ride.db`.
 
-**Look around with made-up figures:** `npm run build`, then `npm run demo`, then open http://localhost:8097/admin/. Test accounts are in `server/demo-login.json`. The demo only opens on this computer and starts afresh each time.
+**Look around with made-up figures:** `npm run build`, then `npm run demo`, then open http://localhost:8097/hub/. Test accounts are in `server/demo-login.json`. The demo only opens on this computer and starts afresh each time.
 
-**Run it for real:** `npm run build`, then `npm start` (port 8096). The first time, the window prints a setup code; enter it at `/admin/` to create the owner account. Everyone else joins through an invitation link, because the server has no way to send email.
+**Run it for real:** `npm run build`, then `npm start` (port 8096). The first time, the window prints a setup code; enter it at `/hub/` to create the owner account. Everyone else joins through an invitation link, because the server has no way to send email.
 
 **Put it online.** It needs a host that keeps one Node program running and has a disk that survives restarts. Hosts that only run short functions or static files will not work, and neither will the claude.ai copy: that plays, but counts nothing. Use HTTPS, and run one copy of the server only.
 

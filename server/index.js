@@ -1,4 +1,4 @@
-// One small server: the game at /, the admin portal at /admin/, and the anonymous counts at /api/t.
+// One small server: the game at /, the admin portal at /hub/, and the anonymous counts at /api/t.
 // Start with: npm start (real), or npm run demo (made-up figures, this computer only). Needs Node 24 or newer, nothing else to install.
 import { visitor } from './visitor.js'
 import { createServer } from 'node:http'
@@ -32,7 +32,7 @@ export function start({ file, port, host = '127.0.0.1', demo = false, proxy = fa
     files.set(url, f); if (url.endsWith('/index.html')) files.set(url.slice(0, -10), f)
   }
   addDir(join(ROOT, 'dist'), '/')
-  const loadAdmin = () => addDir(join(ROOT, 'admin'), '/admin/'); loadAdmin()
+  const loadAdmin = () => addDir(join(ROOT, 'admin'), '/hub/'); loadAdmin()
 
   const HEAD = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' }
   const PORTAL = { ...HEAD, 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'X-Robots-Tag': 'noindex, nofollow', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" }
@@ -49,7 +49,7 @@ export function start({ file, port, host = '127.0.0.1', demo = false, proxy = fa
     const send = (code, body, head) => { res.writeHead(code, head); res.end(req.method === 'HEAD' ? undefined : body) }
     try {
       const url = new URL(req.url, 'http://x'), path = decodeURIComponent(url.pathname)
-      portal = path.startsWith('/admin') || path.startsWith('/api/admin/')
+      portal = path === '/hub' || path.startsWith('/hub/') || path.startsWith('/api/admin/')
       const ip = visitor(req.headers, req.socket.remoteAddress, proxy)
       const https = forceHttps || proxy && req.headers['x-forwarded-proto'] === 'https', wide = https ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}
       if (path === '/healthz') return send(200, 'ok', { 'Content-Type': 'text/plain' })
@@ -75,7 +75,7 @@ export function start({ file, port, host = '127.0.0.1', demo = false, proxy = fa
         return send(200, JSON.stringify(out), { ...head, 'Content-Type': 'application/json' })
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, '', HEAD)
-      if (path === '/admin') return send(302, '', { Location: '/admin/' })
+      if (path === '/hub') return send(302, '', { Location: '/hub/' })
       if (portal && process.env.PORTAL_DEV) loadAdmin()
       const f = files.get(path)
       if (!f) return send(404, path === '/' ? 'The game is not built yet. Run npm run build, then start the server again.' : 'Not found', { ...HEAD, 'Content-Type': 'text/plain' })
@@ -93,7 +93,7 @@ export function start({ file, port, host = '127.0.0.1', demo = false, proxy = fa
   const daily = setInterval(() => db.purge(), 864e5); daily.unref(); if (!demo) db.purge()
   return new Promise(ok => server.listen(port, host, () => {
     const at = `http://localhost:${server.address().port}`
-    if (!quiet) { console.log(`Game:  ${publicUrl || at}/\nAdmin: ${publicUrl || at}/admin/`); if (setupCode) console.log(`\nFirst time here. Open the admin page and enter this setup code: ${setupCode}\n`) }
+    if (!quiet) { console.log(`Game:  ${publicUrl || at}/\nAdmin: ${publicUrl || at}/hub/`); if (setupCode) console.log(`\nFirst time here. Open the admin page and enter this setup code: ${setupCode}\n`) }
     ok({ server, db, at, setupCode, stop: () => new Promise(r => { clearInterval(daily); server.closeAllConnections(); server.close(() => { db.close(); r() }) }) })
   }))
 }
