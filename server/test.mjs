@@ -124,3 +124,14 @@ test('the game can be locked, and the portal keeps its own sign-in', async () =>
     assert.equal((await fetch(shut.at + '/')).status, 503); assert.equal((await fetch(shut.at + '/', as(''))).status, 503); assert.equal((await fetch(shut.at + '/admin/')).status, 200)
   } finally { await s.stop(); await shut.stop() }
 })
+
+test('a visitor behind Cloudflare is told apart, and nobody else can pretend to be one', async () => {
+  const { visitor } = await import('./visitor.js'), h = (xff, cf) => ({ 'x-forwarded-for': xff, 'cf-connecting-ip': cf })
+  assert.equal(visitor(h('172.70.1.2', '105.112.0.9'), '10.0.0.1', true), '105.112.0.9')
+  assert.equal(visitor(h('2606:4700::5', '105.112.0.9'), '10.0.0.1', true), '105.112.0.9')
+  assert.equal(visitor(h('8.8.8.8', '105.112.0.9'), '10.0.0.1', true), '8.8.8.8')
+  assert.equal(visitor(h('172.70.1.2, 8.8.8.8', '1.1.1.1'), '10.0.0.1', true), '8.8.8.8')
+  assert.equal(visitor(h('172.70.1.2', 'nonsense'), '10.0.0.1', true), '172.70.1.2')
+  assert.equal(visitor(h('172.70.1.2', '105.112.0.9'), '127.0.0.1', false), '127.0.0.1')
+  assert.equal(visitor({}, '10.0.0.1', true), '10.0.0.1')
+})

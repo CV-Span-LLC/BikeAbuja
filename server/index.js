@@ -1,5 +1,6 @@
 // One small server: the game at /, the admin portal at /admin/, and the anonymous counts at /api/t.
 // Start with: npm start (real), or npm run demo (made-up figures, this computer only). Needs Node 24 or newer, nothing else to install.
+import { visitor } from './visitor.js'
 import { createServer } from 'node:http'
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs'
 import { join, extname, resolve } from 'node:path'
@@ -49,7 +50,7 @@ export function start({ file, port, host = '127.0.0.1', demo = false, proxy = fa
     try {
       const url = new URL(req.url, 'http://x'), path = decodeURIComponent(url.pathname)
       portal = path.startsWith('/admin') || path.startsWith('/api/admin/')
-      const ip = proxy ? String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim() || req.socket.remoteAddress : req.socket.remoteAddress
+      const ip = visitor(req.headers, req.socket.remoteAddress, proxy)
       const https = forceHttps || proxy && req.headers['x-forwarded-proto'] === 'https', wide = https ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}
       if (path === '/healthz') return send(200, 'ok', { 'Content-Type': 'text/plain' })
       // visit reports pass: the game sends them without the password, and they give nothing away
