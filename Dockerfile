@@ -6,7 +6,7 @@ RUN npm ci
 COPY index.html vite.config.js ./
 COPY src src
 COPY public public
-COPY tools/pack.mjs tools/pack.mjs
+COPY tools/pack.mjs tools/squeeze.mjs tools/
 RUN npm run build
 
 FROM node:24-slim

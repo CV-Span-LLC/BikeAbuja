@@ -8,3 +8,4 @@ dist
 server-data
 tools
 !tools/pack.mjs
+!tools/squeeze.mjs
