@@ -193,7 +193,7 @@ export async function start(cv,o){
   // a slow graphics chip gets a softer picture before it gets a jerky one
   if(n>20&&dt>.03&&dt<.1){if(++slow>24&&dpr>.7){dpr=Math.max(.7,dpr*.82);fit();slow=0}else if(slow>40)half=true}else slow=Math.max(0,slow-.5);next(loop)};
  if(still){draw(0);o.tell?.({drawn:1})}else if(!o.lab)next(loop);
- return{msg(m){if(m.f!==undefined)f=m.f;if(m.who&&m.who!=want)wear(m.who).catch(()=>{});if(m.w){W=m.w;H=m.h;fit();still&&draw(0)}if(m.ask!==undefined){ask=m.ask;if(still){face=ask;draw(0)}}if(m.stop){stop=true;R.dispose();R.forceContextLoss?.()}},
+ return{msg(m){if(m.f!==undefined)f=m.f;if(m.who&&m.who!=want)wear(m.who).catch(()=>{});if(m.w){W=m.w;H=m.h;fit();still&&draw(0)}if(m.ask!==undefined){ask=m.ask;/* both riders are fetched now, so a press changes them at once */for(const w of['girl','boy'])loadRider(w).catch(()=>{});if(still){face=ask;draw(0)}}if(m.stop){stop=true;R.dispose();R.forceContextLoss?.()}},
   // for tests: show the film at one moment
   at(q,opt={}){o.hold=true;ask=face=opt.face||0;p=Math.min(q,1);past=q>1?1:0;sA=opt.z!==undefined?near0+opt.z:lerp(GOAL-START,GOAL,Math.min(1,q))+(q>1?(q-1)*200:0);hd=null;yaw=0;if(opt.w){W=opt.w;H=opt.h;fit()}for(let i=0;i<8;i++)draw(.05);const r=R.info.render;return{ready,shown,s:sA-near0,len:LEN-near0,calls:r.calls,tri:r.triangles}}}}
 // in a worker the page speaks to us by message
