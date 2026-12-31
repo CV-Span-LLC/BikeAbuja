@@ -1,5 +1,5 @@
 """Dress five Rocketbox avatars (MIT) in clothes for Abuja's heat: cut and swap their parts, and drape new garments over them.
-Used by build_people.py, build_riders.py and build_rider.py (all run inside Blender). y up, forward +z, wearer's left +x."""
+Used by build_people.py, build_riders.py and build_heroes.py (all run inside Blender). y up, forward +z, wearer's left +x."""
 import bpy,numpy as np
 from mathutils import Matrix,Vector
 from mathutils.bvhtree import BVHTree
@@ -31,7 +31,7 @@ def cut(b,d,only=None):
         a,x,y=t;p,q2=mid(a,x),mid(a,y);T+=[[a,p,q2],[p,x,y],[p,y,q2]];K+=[k]*3
     r=Bod(P,W,U,C,T,K);r.D=np.array(D);return r
 def load(A,key):
-    who=FULL[key];bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.fbx(filepath=f'{A}/Avatars/Adults/{who}/Export/{who}.fbx',use_image_search=False);bpy.context.scene.frame_set(1);bpy.context.view_layer.update()
+    who=FULL[key];bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.fbx(filepath=f"{A}/Avatars/{who if '/' in who else 'Adults/'+who}/Export/{who.split('/')[-1]}.fbx",use_image_search=False);bpy.context.scene.frame_set(1);bpy.context.view_layer.update()
     arm=next(o for o in bpy.data.objects if o.type=='ARMATURE');me=next(o for o in bpy.data.objects if o.type=='MESH');J={b.name[6:]:np.array(Z@(arm.matrix_world@b.matrix_local).translation) for b in arm.data.bones};PA={b.name[6:]:(b.parent.name[6:] if b.parent else None) for b in arm.data.bones}
     M=me.data;M.calc_loop_triangles();uv=M.uv_layers.active.data;gn=[g.name[6:] for g in me.vertex_groups];seen={};P,W,U,C,T,K=[],[],[],[],[],[]
     for t in M.loop_triangles:

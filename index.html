@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <!--seo-->
 <title>Bike Abuja: free 3D bike riding game in Abuja, Nigeria</title>
-<meta name="description" content="Ride a bike through Abuja in 3D, free in your browser. Start at the City Gate, the National Mosque, Jabi Lake or 16 more places. No download, no sign-up.">
+<meta name="description" content="Play a free, realistic 3D bike riding game online with no download. Cycle through Abuja, past Aso Rock, Jabi Lake and Wuse Market, on your PC or phone.">
 <meta name="theme-color" content="#0b3b28">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <!--/seo-->
@@ -52,7 +52,8 @@
 <div id="gact"><button id="gprev" class="tar glass" type="button" aria-label="Previous bike" title="Left arrow key"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><button id="gride" class="gold" type="button"><svg class="i" aria-hidden="true"><use href="#i-bike"/></svg>Ride this bike</button><button id="gnext" class="tar glass" type="button" aria-label="Next bike" title="Right arrow key"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div></div>
 <div id="gtypes" role="group" aria-label="Bikes"></div>
 </section>
-<div id="cover"><div class="art" aria-hidden="true"><picture><source media="(max-aspect-ratio:1/1)" srcset="/ui/tall-art.webp"><img src="/ui/load-art.webp" alt="" fetchpriority="high"></picture></div><div class="shade"></div><div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lt"><strong>Ride a bike <span>through Abuja</span></strong><div id="stage"><p role="status">Loading the map</p><div id="pct" aria-hidden="true">0</div></div><div id="bar"><span><i></i></span><b><svg viewBox="0 0 48 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="22" r="7.5"/><circle cx="38" cy="22" r="7.5"/><path d="M10 22 17 10h15l6 12M17 10l7 12h-14M24 22l8-12-2-5h6M14 6h6M16.500 6l.8 4"/></g></svg></b></div><div class="tipbox"><em>Tip</em><p id="tip"></p></div></div></div>
-<script type="module" src="./src/main.js"></script>
+<div id="cover"><div class="film" aria-hidden="true"></div><div class="shade"></div><div class="lt"><div id="load"><strong>Ride a bike <span>through Abuja</span></strong><div id="bar"><span><i></i></span><b><svg viewBox="0 0 48 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="22" r="7.5"/><circle cx="38" cy="22" r="7.5"/><path d="M10 22 17 10h15l6 12M17 10l7 12h-14M24 22l8-12-2-5h6M14 6h6M16.500 6l.8 4"/></g></svg></b></div><div id="stage"><p role="status">Loading the map</p><div class="tipbox"><em>Tip</em><p id="tip"></p></div><div id="pct" aria-hidden="true">0</div></div></div>
+<div id="who" role="dialog" aria-labelledby="whoq" aria-describedby="whoh"><h2 id="whoq">Choose <span>your rider</span></h2><p id="whoh">Pick who you want to ride as. You can change your rider at any time in Settings.</p><div class="pair" role="radiogroup" aria-labelledby="whoq"><button type="button" role="radio" data-who="girl"><img src="/ui/rider-girl.webp" alt="" width="128" height="128"><span>Girl</span><i></i></button><button type="button" role="radio" data-who="boy"><img src="/ui/rider-boy.webp" alt="" width="128" height="128"><span>Boy</span><i></i></button></div><button type="button" class="go" id="whogo">Continue</button></div></div></div>
+<script type="module" src="./src/cover.js"></script>
 </body>
 </html>

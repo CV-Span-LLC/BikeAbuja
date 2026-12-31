@@ -6,8 +6,8 @@ import { KEYS } from '../src/keys.js'
 import { legal } from '../src/legal.js'
 
 const NAME = 'Bike Abuja', PIC = '/ui/places/', COLOR = '#0b3b28'
-export const TITLE = 'Bike Abuja: free 3D bike riding game in Abuja, Nigeria'
-export const DESC = 'Ride a bike through Abuja in 3D, free in your browser. Start at the City Gate, the National Mosque, Jabi Lake or 16 more places. No download, no sign-up.'
+export const TITLE = 'Bike Abuja: Free 3D Bike Riding Game Online, Set in Nigeria'
+export const DESC = 'Play a free, realistic 3D bike riding game online with no download. Cycle through Abuja, past Aso Rock, Jabi Lake and Wuse Market, on your PC or phone.'
 export const SHARE = { logo: 'Bike Abuja, with the name', game: 'The rider near the National Assembly', ...Object.fromEntries(PLACE_PAGES.map(p => [p.key, p.short || p.name])) }
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -79,7 +79,7 @@ ${json(data)}`
     }
     const h = head({ path: '/', title: s.title, desc: s.desc, image: im, alt, data: graph(SITE, game) }) + (s.google ? `\n<meta name="google-site-verification" content="${esc(s.google)}">` : '')
     const list = PLACE_PAGES.map(p => `<li><a href="/places/${p.slug}/">${esc(label(p))}</a></li>`).join('')
-    const words = `<p>Bike Abuja is a free 3D game that lets you ride a bicycle through Abuja, the capital of Nigeria. It runs in your browser on a phone, tablet or computer. There is nothing to download and no account to make.</p><p>The roads, buildings and hills follow the real map, from Jabi Lake to Aso Rock. Pick one of 19 famous places or tap any street, choose from <a href="/bikes/">five bikes</a>, and ride. On the way you meet traffic lights, green taxis, convoys, markets, prayer and church crowds, suya spots and twelve hidden places.</p><h3>Places you can ride to</h3><ul>${list}</ul><p><a href="/how-to-play/">How to play</a> <a href="/about/">About</a> <a href="/credits/">Credits</a> <a href="/privacy/">Privacy</a> <a href="/terms/">Terms of use</a> <a href="/copyright/">Copyright</a></p>`
+    const words = `<p>Bike Abuja is a free 3D bike riding game set in Abuja, the capital of Nigeria. It plays like a realistic bicycle simulator and runs online in your browser on a phone, tablet or PC. There is nothing to download and no account to make.</p><p>The roads, buildings and hills follow the real map, from Jabi Lake to Aso Rock. Pick one of 19 famous places or tap any street, choose from <a href="/bikes/">five bikes</a>, and ride. On the way you meet traffic lights, green taxis, convoys, markets, prayer and church crowds, suya spots and twelve hidden places.</p><h3>Places you can ride to</h3><ul>${list}</ul><p><a href="/how-to-play/">How to play</a> <a href="/about/">About</a> <a href="/credits/">Credits</a> <a href="/privacy/">Privacy</a> <a href="/terms/">Terms of use</a> <a href="/copyright/">Copyright</a></p>`
     return html.replace('<head>', () => '<head>\n' + tag()).replace('</head>', () => `<meta name="ride-facts" content="${esc(JSON.stringify(facts()))}">\n` + extra() + '</head>').replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, () => h)
       .replace('<!--seo:links-->', () => '<span id="tlinks"><a href="/places/">Places</a><a href="/bikes/">Bikes</a><a href="/how-to-play/">How to play</a><a href="/about/">About</a><a href="/credits/" data-page="credits">Credits</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/copyright/">Copyright</a></span>')
       .replace('<!--seo:about-->', () => `<noscript><div id="nojs"><h2>Bike Abuja</h2><p>The game needs JavaScript. Turn it on in your browser, then reload this page.</p>${words}</div></noscript>`)
@@ -132,12 +132,12 @@ ${body}</main>
     }) },
     ...PLACE_PAGES.map(p => ({ path: `/places/${p.slug}/`, pics: [pic(p.key) + '.webp'], make: () => placePage(p) })),
     { path: '/bikes/', pics: BIKE_LIST.map(b => PIC + b.pic + '.webp'), make: () => page({
-      path: '/bikes/', title: 'The five bikes in Bike Abuja: electric, road, BMX, track', desc: 'Compare the five bikes you can ride through Abuja: top speed, weight, what each does best, and where in the city to try it.', image: pic('logo'), alt: logoAlt, crumbs: [['Bikes']],
+      path: '/bikes/', title: 'Five bikes to ride online: electric, road, BMX and track', desc: 'Compare the five bikes in Bike Abuja, a free 3D bicycle game: top speed, weight, what each does best, and where in the city to try it.', image: pic('logo'), alt: logoAlt, crumbs: [['Bikes']],
       data: graph(SITE, web('/bikes/', 'The five bikes', 'The bikes you can ride in Bike Abuja.'), trail(['Bikes', '/bikes/'])),
       body: `<h1>Five bikes, five ways to ride</h1><p class="lead">Each bike has its own speed, weight, grip and sound. Change at any time, and paint it in any colour you like.</p><div class="bikes">${BIKE_LIST.map((b, i) => `<section><img src="${PIC}${b.pic}.webp" alt="${esc(`The ${b.name}, ${b.kind.toLowerCase()} in Bike Abuja`)}" width="900" height="600"${i ? ' loading="lazy"' : ''}><div><h2>${b.name}</h2><p><b>${b.kind}.</b> ${esc(b.say)}</p><p>Top speed ${b.top} km/h. Weight ${b.kg} kg.</p><ul>${b.has.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p>Try it on <a href="/places/${b.at}/">${esc(b.best)}</a>.</p></div></section>`).join('')}</div>`
     }) },
     { path: '/how-to-play/', pics: [], make: () => page({
-      path: '/how-to-play/', title: 'How to play Bike Abuja on a phone or computer', desc: 'The controls for Bike Abuja on phones and computers, how to make it run smoothly on a slow device, and tips for finding the hidden places.', image: pic('logo'), alt: logoAlt, crumbs: [['How to play']],
+      path: '/how-to-play/', title: 'How to play Bike Abuja: free bike game for PC and phone', desc: 'Learn the controls for this free online bike game on PC and phone, how to make it run smoothly on a slow device, and how to find the hidden places.', image: pic('logo'), alt: logoAlt, crumbs: [['How to play']],
       data: graph(SITE, web('/how-to-play/', 'How to play', 'Controls and tips for Bike Abuja.'), trail(['How to play', '/how-to-play/'])),
       body: `<h1>How to play</h1><p class="lead">Choose a place, press “Ride from here”, and pedal. There is no score and no clock, so go where you like.</p><div class="txt">
 <h2>On a phone or tablet</h2><ul><li>Hold the green button to pedal. Let go to coast.</li><li>Use the left and right arrows to steer.</li><li>Hold the double arrow to sprint.</li><li>Hold the down arrow to brake. Keep holding to go backwards.</li><li>Tap Hop to jump a kerb.</li><li>Drag the view to look around.</li><li>Tap the pause button for settings, photos, bikes and everything else.</li></ul>

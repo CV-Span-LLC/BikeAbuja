@@ -1,6 +1,6 @@
 import{LIGHT}from'./light.js';
 import * as T from 'three';
-import{W,height,lerp,rng,clamp,roadsAt,smooth}from'./world.js';
+import{W,height,lerp,rng,clamp,roadsAt,headroom,smooth}from'./world.js';
 import{waterMat,waterMesh}from'./water.js';
 import{addPost}from'./posts.js';
 export const U={time:{value:0},noise:{value:null},night:{value:0},cam:{value:new T.Vector3()},pa:{value:null},pn:{value:null},sun:{value:new T.Vector3(0,1,0)},crack:{value:null},crew:{value:null},cover:{value:null}};
@@ -164,7 +164,7 @@ export function makeRoads(scene){
     if(pr>.5){const I=[a.x+a.rx*(w-.3)*s,a.z+a.rz*(w-.3)*s],J=[b.x+b.rx*(w-.3)*s,b.z+b.rz*(w-.3)*s];q([A[0],ya+pr,A[1]],[D[0],yb+pr,D[1]],[J[0],yb+pr,J[1]],[I[0],ya+pr,I[1]],0,1,0);q([I[0],ya,I[1]],[J[0],yb,J[1]],[J[0],yb+pr,J[1]],[I[0],ya+pr,I[1]],-a.rx*s,0,-a.rz*s)}}
    if(op){const y0=a.y+a.o-1.25,y1=b.y+b.o-1.25;q([a.x-a.rx*w,y0,a.z-a.rz*w],[a.x+a.rx*w,y0,a.z+a.rz*w],[b.x+b.rx*w,y1,b.z+b.rz*w],[b.x-b.rx*w,y1,b.z-b.rz*w],0,-1,0);
     if(r.lift&&i%3==1&&!roadsAt(a.x,a.z,1.5).some(h=>h.off<2&&h.r!==r))pillars.push([a.x,a.y-1,a.z,a.o-.1,Math.atan2(a.rx,a.rz),Math.min(hw*.9,4)])}}
-  if(r.c>=3&&r.len>24)for(let s=12+(r.id%7);s<r.len-6;s+=34){let i=0;while(i<N-2&&P[i+1].s<s)i++;const p=P[i],e=hw+(p.o>.5?.1:1.1),x=p.x+p.rx*e,z=p.z+p.rz*e;if(p.jd<9||roadsAt(x,z,p.o>.5?-1:.3).some(h=>h.r!==r&&h.r.c>0&&Math.abs(h.off-p.o)<3))continue;lamps.push({x,y:lerp(height(x,z),p.y,clamp(p.o/.5,0,1))+p.o,z,a:Math.atan2(-p.rx,-p.rz)})}
+  if(r.c>=3&&r.len>24)for(let s=12+(r.id%7);s<r.len-6;s+=34){let i=0;while(i<N-2&&P[i+1].s<s)i++;const p=P[i],e=hw+(p.o>.5?.1:1.1),x=p.x+p.rx*e,z=p.z+p.rz*e,y=lerp(height(x,z),p.y,clamp(p.o/.5,0,1))+p.o;if(p.jd<9||headroom(x,z,y,1,r)<11||roadsAt(x,z,p.o>.5?-.2:.3).some(h=>h.r!==r&&h.r.c>0&&Math.abs(h.off-p.o)<3))continue;lamps.push({x,y,z,a:Math.atan2(-p.rx,-p.rz)})}
  }
  const at={vh:'attribute vec4 aR;attribute vec4 aC;varying vec4 vR;varying vec4 vC;',v:'vR=aR;vC=aC;',fh:'varying vec4 vR;varying vec4 vC;'};
  const po=k=>({polygonOffset:true,polygonOffsetFactor:-k,polygonOffsetUnits:-k*6});

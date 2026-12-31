@@ -22,7 +22,7 @@ def shoot(html,w,h,out,scale=1):
         time.sleep(.4);im=Image.open(p/'o.png').convert('RGBA');im.load();q.terminate();q.wait();im.save(out) if out else None;return im
 FONT='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&display=block">'
 def share():
-    art=(ROOT/'public/ui/load-art.webp').as_uri()
+    art=(ROOT/'tools/source/load-art.webp').as_uri()
     return f'''<!DOCTYPE html>{FONT}<style>*{{margin:0;box-sizing:border-box}}body{{width:1200px;height:630px;overflow:hidden;position:relative;font-family:"Hanken Grotesk";color:#fff;-webkit-font-smoothing:antialiased;background:#0a1410}}
 .a{{position:absolute;width:1200px;height:675px;left:0;top:-22px}}.s{{position:absolute;inset:0;background:linear-gradient(to top,#060b09 0,#060b09db 24%,#060b0973 40%,#060b0900 58%),radial-gradient(38% 74% at 6% 82%,#060b09b3 0,#060b0900 100%);-webkit-mask-image:linear-gradient(90deg,#000 40%,#0000 70%)}}
 .l{{position:absolute;left:56px;bottom:50px}}.l svg{{display:block;width:172px;height:128px;margin:0 0 14px -6px;overflow:visible;filter:drop-shadow(0 2px 10px #0008)}}h1{{font-size:128px;font-weight:800;line-height:.9;letter-spacing:-.05em;margin-left:-6px;white-space:nowrap;text-shadow:0 2px 24px #0009}}h1 span{{color:{GOLD}}}p{{font-size:31px;line-height:1.25;margin-top:22px;letter-spacing:-.01em;text-shadow:0 1px 10px #000c}}</style>

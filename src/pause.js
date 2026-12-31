@@ -22,7 +22,7 @@ export function makePause(g){
  const runs=el('span','help');rows.push(()=>{runs.textContent=g.runs()});
  const group=(name,...r)=>el('section','grp',el('h3','',name),...r);
  $('#psettings').append(
-  group('Ride',onOff('Sound',g.sound,g.setSound),onOff('Follow the road',g.auto,g.setAuto,{help:()=>'Keeps to the road while you look round.'}),choice('Motor assist',g.assists.map((t,i)=>[i,t]),g.assist,g.setAssist,{when:g.electric})),
+  group('Ride',choice('Rider',g.riders,g.rider,g.setRider),onOff('Sound',g.sound,g.setSound),onOff('Follow the road',g.auto,g.setAuto,{help:()=>'Keeps to the road while you look round.'}),choice('Motor assist',g.assists.map((t,i)=>[i,t]),g.assist,g.setAssist,{when:g.electric})),
   group('View',choice('Camera',[[false,'Handlebars'],[true,'From behind']],g.third,g.setThird),onOff('Small map',g.map,g.setMap),onOff('Full screen',()=>!!document.fullscreenElement,v=>{const r=v?document.documentElement.requestFullscreen():document.exitFullscreen();r?.catch(()=>{})},{when:()=>document.fullscreenEnabled})),
   group('City',time(),choice('Day',g.days.map(d=>[d,d]),g.day,g.setDay,{help:d=>({Friday:'The Friday prayer crowd is out in the afternoon.',Sunday:'The church crowd is out in the morning.'}[d])})),
   group('This device',choice('Graphics',[[false,'Full'],[true,'Light']],g.light,g.setLight,{help:v=>v?'Simpler scenery, still sharp. Changing it restarts the game.':'Choose Light if the ride feels slow. The game restarts.'}),onOff('Share visit counts',g.sharing,g.setSharing,{when:g.canShare,help:()=>'Streets and bikes used, never who you are.'}),el('div','row',el('div','',el('span','lab','Runs on'),runs))));

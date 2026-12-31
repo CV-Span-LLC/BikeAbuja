@@ -34,7 +34,7 @@ export async function search(body) {
   } }, 'Check the site now')
   body.append(h('div.grid', null, !own && h('p.card', null, 'You can see these but not change them.'),
     card('c7', 'Words and picture', 'What people read before they open the game.', words),
-    h('section.card.c5.previews', null, h('h2', null, 'On Google'), h('div.gres', null, h('small', null, host), gt, gd), h('h2', null, 'In WhatsApp, X and Facebook'), h('div.sres', null, im, h('div', null, h('small', null, host), st, sd)), h('p.small.mute', null, 'Google sometimes writes its own words to fit a search.')),
+    h('section.card.c5.previews', null, h('h2', null, 'On Google'), h('div.gres', null, h('div.site', null, h('i', null, h('img', { src: '/icon-192.png?v=2', alt: '', width: 18, height: 18 })), h('span', null, 'Bike Abuja', h('small', null, d.site))), gt, gd), h('h2', null, 'In WhatsApp, X and Facebook'), h('div.sres', null, im, h('div', null, h('small', null, host), st, sd)), h('p.small.mute', null, 'Google sometimes writes its own words to fit a search.')),
     card('c6', 'Check the site', `${d.pages} pages are ready for Google. This looks at the real site from outside.`, check, !d.live && h('p.small.mute', { style: 'margin-top:12px' }, 'Works once the game is online.'), out),
     card('c6', 'Tell Google about the game', 'Do this once. Google then shows which searches bring people in.', h('ol.steps', null,
       h('li', null, 'Open ', h('a', { href: 'https://search.google.com/search-console', target: '_blank', rel: 'noopener' }, 'Google Search Console'), ' and add ', h('b', null, d.site + '/'), ' as a “URL prefix”.'),

@@ -1,6 +1,6 @@
 // Traffic lights where OpenStreetMap has them, working in two phases per junction.
 import * as T from 'three';
-import{W,height,roadsAt,clamp}from'./world.js';
+import{W,height,roadsAt,headroom,clamp}from'./world.js';
 import{PLACES}from'./landmarks.js';
 import{U}from'./ground.js';
 import{addPost}from'./posts.js';
@@ -34,9 +34,11 @@ export function makeSignals(scene,data){
  const gm=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.35}),glow=I(new T.PlaneGeometry(1.5,1.5).translate(0,0,.2),gm,n*2);glow.castShadow=glow.receiveShadow=false;glow.renderOrder=11;
  const wm=new T.MeshStandardMaterial({color:0xdcdcd4,roughness:.8,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-30,transparent:true,opacity:.82,depthWrite:false}),bars=[],heads=[];
  approaches.forEach((a,i)=>{const w=a.r.w,rx=-a.dz,rz=a.dx,face=Math.atan2(-a.dx,-a.dz);let side=1,px,pz;const out=a.o>.6?.12:1;for(const s of[1,-1]){px=a.x+rx*s*(w/2+out)+a.dx*.6;pz=a.z+rz*s*(w/2+out)+a.dz*.6;side=s;if(!roadsAt(px,pz,.1).some(h=>h.r.c>=2&&h.r!==a.r&&Math.abs(h.off-a.o)<1.2))break}
-  a.pole=[px,pz];const y=a.o>.6?height(a.x,a.z)+a.o:height(px,pz);o.scale.set(1,1,1);o.rotation.set(0,face,0);o.position.set(px,y,pz);o.updateMatrix();pole.setMatrixAt(i,o.matrix);addPost(px,pz,.11,y);
-  const L=clamp(w*(a.r.one?.62:.42),2.4,7.5);o.position.set(px,y+5.75,pz);o.rotation.set(0,Math.atan2(rz*side,-rx*side),0);o.scale.set(L,1,1);o.updateMatrix();arm.setMatrixAt(i,o.matrix);
-  [[px-rx*side*L,y+5.45,pz-rz*side*L],[px-a.dx*.14,y+3.1,pz-a.dz*.14]].forEach((q,k)=>{o.scale.set(1,1,1);o.rotation.set(0,face,0);o.position.set(...q);o.updateMatrix();box.setMatrixAt(i*2+k,o.matrix);heads.push({q,face});for(let l=0;l<3;l++){o.position.set(q[0],q[1]+.34-l*.34,q[2]);o.updateMatrix();vis.setMatrixAt((i*2+k)*3+l,o.matrix);lamp.setMatrixAt((i*2+k)*3+l,o.matrix)}});
+  a.pole=[px,pz];const y=a.o>.6?height(a.x,a.z)+a.o:height(px,pz);const L=clamp(w*(a.r.one?.62:.42),2.4,7.5);let room=99;for(let k=0;k<=L+1;k++)room=Math.min(room,headroom(px-rx*side*k,pz-rz*side*k,y,.6,a.r));
+  // under a low bridge the whole light is shorter, so that it stays below the deck
+  const top=Math.min(5.9,room-1.55);o.scale.set(1,top/5.9,1);o.rotation.set(0,face,0);o.position.set(px,y,pz);o.updateMatrix();pole.setMatrixAt(i,o.matrix);addPost(px,pz,.11,y);
+  o.position.set(px,y+top-.15,pz);o.rotation.set(0,Math.atan2(rz*side,-rx*side),0);o.scale.set(L,1,1);o.updateMatrix();arm.setMatrixAt(i,o.matrix);
+  [[px-rx*side*L,y+top-.45,pz-rz*side*L],[px-a.dx*.14,y+3.1,pz-a.dz*.14]].forEach((q,k)=>{o.scale.set(1,1,1);o.rotation.set(0,face,0);o.position.set(...q);o.updateMatrix();box.setMatrixAt(i*2+k,o.matrix);heads.push({q,face});for(let l=0;l<3;l++){o.position.set(q[0],q[1]+.34-l*.34,q[2]);o.updateMatrix();vis.setMatrixAt((i*2+k)*3+l,o.matrix);lamp.setMatrixAt((i*2+k)*3+l,o.matrix)}});
   const one=a.r.one,lo=one?-w/2+.2:.15,hi=w/2-.2,flat=(u,v,W2,L2)=>bars.push([a.x+rx*u+a.dx*v,a.z+rz*u+a.dz*v,Math.atan2(a.dx,a.dz),W2,L2,a.o>.6?a.o:0]);flat((lo+hi)/2,0,hi-lo,.38);
   const p2=[a.x+a.dx*3,a.z+a.dz*3];if(!roadsAt(p2[0]+a.dx,p2[1]+a.dz,0).some(h=>h.r!==a.r&&h.r.c>=2&&Math.abs(h.off-a.o)<1.2&&Math.abs(h.dx*a.dx+h.dz*a.dz)<.8))for(let u=-w/2+.5;u<w/2-.2;u+=1.05)flat(u,2.6,.5,2.4)});
  const paint=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),wm,bars.length);paint.frustumCulled=false;paint.receiveShadow=true;paint.renderOrder=2;bars.forEach((b,i)=>{const y=height(b[0],b[1])+.165+b[5],e=1;o.position.set(b[0],y,b[1]);const gx=(height(b[0]+e,b[1])-height(b[0]-e,b[1]))/2,gz=(height(b[0],b[1]+e)-height(b[0],b[1]-e))/2;o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-gx,1,-gz).normalize()).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),b[2]));o.scale.set(b[3],1,b[4]);o.updateMatrix();paint.setMatrixAt(i,o.matrix)});scene.add(paint);

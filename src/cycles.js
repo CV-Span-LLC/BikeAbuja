@@ -2,7 +2,7 @@
 import * as T from 'three';
 import{mergeGeometries as merge}from'three/addons/utils/BufferGeometryUtils.js';
 import{mirror}from'./probe.js';
-import{bytes}from'./world.js';
+import{bytes,sheet}from'./file.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),X=V(1,0,0),lerp=(a,b,t)=>a+(b-a)*t,vv=p=>p.map(q=>V(...q));
 export const COLORS=[['Savanna yellow','#e2a800'],['Flag green','#0b7a4b'],['Laterite red','#b3241c'],['Lake blue','#1657b0'],['Harmattan white','#eceae4'],['Midnight black','#16181b'],['Sunset orange','#e8590c'],['Violet','#6a35b5']];
 export const CYCLES={
@@ -33,7 +33,7 @@ const ringX=(p,q=64)=>new T.LatheGeometry(p.map(k=>new T.Vector2(k[0],k[1])),q).
 function saddle(L=.27,W=.072,low=0){const pos=[],ix=[],uv=[],m=22,n=16;for(let i=0;i<=m;i++){const t=i/m,z=lerp(-L*.45,L*.55,t),w=Math.max(.004,W*(t<.32?Math.sin((t/.32*.62+.38)*Math.PI/2):lerp(1,.27,((t-.32)/.68)**.62))*(t>.96?Math.sqrt((1-t)/.04+.05):t<.03?.75:1)),y=.012*Math.cos(t*Math.PI*2)*.8+(t<.2?.012*(1-t/.2):0);
   for(let j=0;j<=n;j++){const a=lerp(-1.95,1.95,j/n),sx=Math.sin(a),c=Math.cos(a);pos.push(sx*w,y+(c>0?c**.55*.017:c*.05*(.5+.5*w/W))-.018-(Math.abs(sx)<.16&&t>.12&&t<.85&&c>0?.005:0)+low,z);uv.push(t*3,j/n)}}
  for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j;ix.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g}
-const canvasTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+const canvasTex=(w,h,f)=>{const c=sheet(w,h);f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 let shared;function mats(){if(shared)return shared;const S=(c,r,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,side:T.DoubleSide,...o});
  const tread=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#777';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(${i%2?255:0},${i%2?255:0},${i%2?255:0},.10)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});tread.colorSpace=T.NoColorSpace;tread.wrapS=tread.wrapT=T.RepeatWrapping;tread.repeat.set(20,3);
  const weave=canvasTex(128,128,(g)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?'#2b2d30':'#141517';g.fillRect(i*16,j*16,16,16)}});weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.repeat.set(7,7);
@@ -143,7 +143,7 @@ function codedCycle(kind){const type=kind=='cruiser'?'electric':kind,M=mats(),sp
 function finish({model=false,plain,type,spec,D,root,groups,hands,torso,paint,ink,logo,CL,px,bar,at=[1.146,.452,-.62,1]}){const M=mats(),axisA=V(0,D.ht[0]-D.hb[0],D.ht[1]-D.hb[1]).normalize(),head=V(0,D.ht[0],D.ht[1]);
  groups.crank.add(groups.pedL,groups.pedR);groups.steer.add(groups.fw);root.add(groups.stand,groups.frame,groups.steer,groups.rw,groups.crank);
  // screen on the electric bike
- let screen=null;if(spec.electric){const c=document.createElement('canvas');c.width=320;c.height=400;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const G=new T.Group,b=new T.Mesh(new T.BoxGeometry(.098,.012,.124),M.blk),f=new T.Mesh(new T.PlaneGeometry(.09,.1125),new T.MeshBasicMaterial({map:t,toneMapped:false}));f.rotation.set(-Math.PI/2,0,Math.PI);f.position.y=.0068;G.add(b,f);const ar=new T.Mesh(cyl([0,-.03,0],[0,0,0],.012),M.blk);G.add(ar);G.position.set(0,at[0],at[1]);G.rotation.x=at[2];G.scale.setScalar(at[3]);groups.steer.add(G);screen={c,x:c.getContext('2d'),t}}
+ let screen=null;if(spec.electric){const c=sheet(320,400);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const G=new T.Group,b=new T.Mesh(new T.BoxGeometry(.098,.012,.124),M.blk),f=new T.Mesh(new T.PlaneGeometry(.09,.1125),new T.MeshBasicMaterial({map:t,toneMapped:false}));f.rotation.set(-Math.PI/2,0,Math.PI);f.position.y=.0068;G.add(b,f);const ar=new T.Mesh(cyl([0,-.03,0],[0,0,0],.012),M.blk);G.add(ar);G.position.set(0,at[0],at[1]);G.rotation.x=at[2];G.scale.setScalar(at[3]);groups.steer.add(G);screen={c,x:c.getContext('2d'),t}}
  // bell clamps on beside the stem on every bike
  const pp=V(0,0,0),q0=new T.Quaternion;let ang=0;
  const api={type,model,spec,D,root,groups,hands,torso,screen,paint,ink,logo,head,axisA,crankLen:CL,wheelR:D.R,bar,

@@ -3,16 +3,12 @@ import{GATE,endAtStone}from'./gate.js';
 import{shapePark}from'./park.js';
 export const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 class Hash{constructor(c){this.c=c;this.m=new Map()}
  k(i,j){return i*4096+j}
  add(x0,z0,x1,z1,v){const c=this.c;for(let i=Math.floor(x0/c);i<=Math.floor(x1/c);i++)for(let j=Math.floor(z0/c);j<=Math.floor(z1/c);j++){const k=this.k(i,j);let a=this.m.get(k);a?a.push(v):this.m.set(k,[v])}}
  at(x,z){return this.m.get(this.k(Math.floor(x/this.c),Math.floor(z/this.c)))||[]}}
 export const W={};
-// ask the server whether a saved copy is still the right one: old map files with new code would not fit together
-export const FRESH={cache:'no-cache'};
-// read a file; built copies of the .bin files are gzipped (tools/pack.mjs)
-export async function bytes(url){const r=await fetch(url,FRESH);if(!r.ok)throw new Error(url+' '+r.status);const b=await r.arrayBuffer(),u=new Uint8Array(b,0,2);return u[0]==0x1f&&u[1]==0x8b?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}
+import{FRESH,bytes,rng}from'./file.js';export{FRESH,bytes,rng};
 export async function load(onProgress){
  const files=['city.json','terrain.bin','roads.bin','buildings.bin','fences.bin','trees.bin'];let done=0;
  const get=async f=>{const d=f.endsWith('json')?await(await fetch('./data/'+f,FRESH)).json():await bytes('./data/'+f);onProgress(++done/files.length);return d};
@@ -91,6 +87,8 @@ export function roadsAt(x,z,pad=0){const out=[];for(const s of W.rh.at(x,z)){con
   if(q<=r.w/2+pad){const l=Math.sqrt(L),off=lerp(a.o,b.o,t);out.push({r,a,k:s.k,t,d:q,px,pz,dx:dx/l,dz:dz/l,off,s:lerp(a.s,b.s,t),y:a.tp?topY(a,b,r,t,(x-px)*-dz/l+(z-pz)*dx/l,x,z):(off>.3?height(px,pz):height(x,z))+off})}}
  // on a slope the rounded end of one stretch sticks out over the next one: where the next one really passes, only that counts
  return out.length>1?out.filter(h=>h.t>0&&h.t<1||!out.some(o=>o.r===h.r&&o.t>0&&o.t<1&&(Math.abs(o.k-h.k)===1||Math.abs(o.s-h.s)<h.r.w+2))):out}
+// how high above y the lowest bridge over this spot is (its road surface); Infinity under the open sky
+export function headroom(x,z,y,pad,own){let c=Infinity;for(const h of roadsAt(x,z,pad))if(h.r!==own&&h.r.c>0&&h.off>.6&&h.y-y>2.5)c=Math.min(c,h.y-y);return c}
 export const inside=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 // push a small disc out of buildings and compound walls
 export function collide(x,z,R=.55){let hit=false;

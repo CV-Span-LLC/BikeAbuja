@@ -87,7 +87,7 @@ test('search settings: only owners change them, and the page follows', async () 
   assert.equal((await owner('search', 'PATCH', { title: 'Ride <b>"Abuja"</b> & more by bike', share: 'jabi', google: tag })).status, 200)
   let t = await (await home()).text(); assert.ok(t.includes('<title>Ride &lt;b&gt;&quot;Abuja&quot;&lt;/b&gt; &amp; more by bike</title>')); assert.ok(t.includes('content="abcDEF_123-abcDEF_123-abcDEF"')); assert.ok(t.includes('jabi-lake-mall-abuja.jpg')); assert.ok(t.includes('name="ride-count"'))
   await owner('search', 'PATCH', { open: false }); let r = await home(); assert.match(r.headers.get('x-robots-tag'), /noindex/); assert.match(await r.text(), /name="robots" content="noindex"/); assert.match((await fetch(srv.at + '/places/wuse-market/')).headers.get('x-robots-tag'), /noindex/)
-  await owner('search', 'PATCH', { open: true, title: '', google: '', share: 'game' }); r = await home(); assert.equal(r.headers.get('x-robots-tag'), null); t = await r.text(); assert.ok(t.includes('<title>Bike Abuja: free 3D')); assert.ok(!t.includes('google-site-verification'))
+  await owner('search', 'PATCH', { open: true, title: '', google: '', share: 'game' }); r = await home(); assert.equal(r.headers.get('x-robots-tag'), null); t = await r.text(); assert.ok(t.includes('<title>Bike Abuja: Free 3D')); assert.ok(!t.includes('google-site-verification'))
   assert.equal((await owner('search/check', 'POST')).status, 400)
 })
 test('an owner can upload a share picture', async () => {
