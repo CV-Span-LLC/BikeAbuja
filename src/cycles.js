@@ -1,18 +1,21 @@
-// The four bikes. Everything is authored in bike space: metres, +z forward, +x rider's left, y up from the road, z=0 at the cranks.
+// The five bikes: models by other people (tools/make_cycles.py, credits on the Credits page), with bikes drawn in code to stand in if a file cannot load. Everything is authored in bike space: metres, +z forward, +x rider's left, y up from the road, z=0 at the cranks.
 import * as T from 'three';
 import{mergeGeometries as merge}from'three/addons/utils/BufferGeometryUtils.js';
 import{mirror}from'./probe.js';
+import{bytes}from'./world.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),X=V(1,0,0),lerp=(a,b,t)=>a+(b-a)*t,vv=p=>p.map(q=>V(...q));
 export const COLORS=[['Savanna yellow','#e2a800'],['Flag green','#0b7a4b'],['Laterite red','#b3241c'],['Lake blue','#1657b0'],['Harmattan white','#eceae4'],['Midnight black','#16181b'],['Sunset orange','#e8590c'],['Violet','#6a35b5']];
 export const CYCLES={
  road:{name:'Zuma R1',kind:'Road bike',color:'#e2a800',cruise:9.2,top:16.1,acc:.46,brake:7.6,turn:1.12,wb:.99,cmh:1.08,gears:[1.15,1.45,1.8,2.2,2.65,3.15,3.7],ratio:2.75,off:4.5,weight:8.2,
-  about:'Light, quick and happiest on smooth tar.',feat:['Carbon frame with drop bars','24 gears','Hydraulic disc brakes','28 mm slick tyres']},
+  about:'Light, quick and happiest on smooth tar.',feat:['Slim frame with drop bars','Seven gears sealed in the hub','Rim brakes front and rear','Slick tyres with tan sides']},
  electric:{name:'Jabi E',kind:'Electric bike',color:'#e2a800',cruise:9.4,top:13.4,acc:.74,brake:8.2,turn:1,wb:1.13,cmh:1.02,gears:[1.1,1.4,1.75,2.15,2.6],ratio:2.2,off:7,weight:24,electric:true,
-  about:'The motor flattens hills and pulls away fastest.',feat:['Screen with speed, time and live map','Eco, Tour and Turbo assist','Battery with range readout','Front suspension, lights and rack']},
+  about:'The motor flattens hills and pulls away fastest.',feat:['Screen with speed, time and live map','Eco, Tour and Turbo assist','Battery with range readout','Front basket, lights and rear rack']},
+ cruiser:{name:'Maitama X',kind:'Electric cruiser',color:'#1657b0',cruise:9.8,top:13.9,acc:.7,brake:8.4,turn:.94,wb:1.2,cmh:.98,gears:[1.1,1.4,1.75,2.15,2.6],ratio:2,off:8.4,weight:32,electric:true,
+  about:'Fat tyres, a low seat and a strong motor. It rolls over almost anything.',feat:['Screen with speed, time and live map','Eco, Tour and Turbo assist','Wide tyres that soften rough ground','Long seat and a round headlight']},
  bmx:{name:'Garki 20',kind:'BMX bike',color:'#16181b',cruise:6.4,top:10,acc:.62,brake:7,turn:1.5,wb:.955,cmh:.95,ratio:1.9,off:9,weight:11.3,hop:3.3,
-  about:'Small wheels, sharp turns, and it can hop.',feat:['Bunny hop','20 inch knobbly tyres','Single speed','Grips dirt and verges']},
+  about:'Small wheels, sharp turns, and it hops higher than the others.',feat:['The highest hop','20 inch knobbly tyres','Single speed with foot pegs','Grips dirt and verges']},
  track:{name:'Aso Pista',kind:'Track / fixed gear',color:'#eceae4',cruise:10.4,top:18.1,acc:.33,brake:3.6,turn:.9,wb:.95,cmh:1.1,ratio:3.3,off:3.5,weight:6.8,fixed:true,
-  about:'The fastest here, but it is slow to stop.',feat:['Fixed gear: pedals never stop turning','Carbon disc and four-spoke wheels','Aero frame and seat post','Slows through the pedals, no brakes']}};
+  about:'The fastest here, but it is slow to stop.',feat:['Fixed gear: pedals never stop turning','Slim steel frame, very few parts','Toe clips keep your feet in place','Slows through the pedals, no brakes']}};
 // ---------- geometry helpers ----------
 function sweep(pts,rad,seg=24,q=18,pow=1,straight){const c=straight?null:new T.CatmullRomCurve3(vv(pts),false,'centripetal'),n=pts.length-1,P=vv(pts),pos=[],uv=[],ix=[],p=V(),t=V(),N=V(),B=V();
  for(let i=0;i<=seg;i++){const u=i/seg,f=u*n,k=Math.min(n-1,f|0),w=f-k;if(c){c.getPoint(u,p);c.getTangent(u,t)}else{p.lerpVectors(P[k],P[k+1],w);t.subVectors(P[k+1],P[k]).normalize()}
@@ -34,11 +37,37 @@ const canvasTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.h
 let shared;function mats(){if(shared)return shared;const S=(c,r,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,side:T.DoubleSide,...o});
  const tread=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#777';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(${i%2?255:0},${i%2?255:0},${i%2?255:0},.10)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});tread.colorSpace=T.NoColorSpace;tread.wrapS=tread.wrapT=T.RepeatWrapping;tread.repeat.set(20,3);
  const weave=canvasTex(128,128,(g)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?'#2b2d30':'#141517';g.fillRect(i*16,j*16,16,16)}});weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.repeat.set(7,7);
+ const holes=canvasTex(64,64,g=>{g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle='#000';for(const[x,y]of[[16,16],[48,48]]){g.beginPath();g.arc(x,y,10.5,0,7);g.fill()}});holes.colorSpace=T.NoColorSpace;holes.wrapS=holes.wrapT=T.RepeatWrapping;
  return shared={rub:S(0x17181a,.88,0,{bumpMap:tread,bumpScale:.6}),tan:S(0xc9a877,.8),blk:S(0x0f1012,.42,.1),mat:S(0x1b1c1e,.7),grip:S(0x141416,.92,0,{bumpMap:tread,bumpScale:1.2}),alu:S(0xb4b9bd,.3,.95),dark:S(0x3a3d41,.34,.9),chr:S(0xdfe3e6,.12,1),spk:S(0xaeb4b8,.3,1),bspk:S(0x202226,.45,.7),gold:S(0xc79a3a,.3,1),
-  car:new T.MeshPhysicalMaterial({color:0x17181b,roughness:.35,clearcoat:1,clearcoatRoughness:.06,side:T.DoubleSide}),weave:new T.MeshPhysicalMaterial({map:weave,roughness:.4,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide}),lens:S(0xf3f6f8,.1,0,{emissive:0xfff2d6,emissiveIntensity:.5}),red:S(0xa80d0d,.25,0,{emissive:0xff1a0a,emissiveIntensity:.35})}}
+  car:new T.MeshPhysicalMaterial({color:0x17181b,roughness:.35,clearcoat:1,clearcoatRoughness:.06,side:T.DoubleSide}),weave:new T.MeshPhysicalMaterial({map:weave,roughness:.4,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide}),lens:S(0xf3f6f8,.1,0,{emissive:0xfff2d6,emissiveIntensity:.5}),perf:S(0xaab0b4,.38,.85,{alphaMap:holes,alphaTest:.5}),red:S(0xa80d0d,.25,0,{emissive:0xff1a0a,emissiveIntensity:.35})}}
 export const cycleMats=mats;
+// ---------- the models ----------
+const real={},FIT={ // where the rider meets each model, and where our name goes: [words, length, height, middle [y,z], direction [y,z], colour or 0 to follow the paint]
+ road:{sad:[.93,-.215],bar:[0,.90,.50],hands:{p:[.208,.913,.60],f:[0,.10,.99],n:[-.50,-.86,.09],curl:[34,48,30],thumb:'in',r:.017},torso:-.03,name:['ZUMA',.24,.036,[.47,.21],[.43,.449],'#f2f2ee']},
+ electric:{sad:[.945,-.235],bar:[0,1.10,.44],hands:{p:[.335,1.112,.471],f:[-.18,.06,.98],n:[.02,-.995,.10],curl:[62,80,48],thumb:'under',r:.0175},torso:.02,screen:[1.129,.456,-.478,.86],name:['JABI E',.17,.034,[.55,.28],[.137,.132],0]},
+ cruiser:{sad:[.79,-.25],bar:[0,1.03,.19],hands:{p:[.292,1.049,.186],f:[-.12,.05,.99],n:[.02,-.995,.10],curl:[62,80,48],thumb:'under',r:.0225},torso:.02,screen:[1.031,.212,-.5,.84],name:['MAITAMA X',.21,.036,[.535,0],[0,1],'#f2f2ee']},
+ bmx:{sad:[.63,-.19],bar:[0,.88,.40],hands:{p:[.228,.866,.376],f:[-.24,.04,.97],n:[.02,-.999,.04],curl:[62,80,48],thumb:'under',r:.0165},torso:'stand',name:['GARKI 20',.22,.028,[.525,.327],[.275,.478],0]},
+ track:{sad:[.935,-.20],bar:[0,.92,.44],hands:{p:[.185,.940,.460],f:[-.1,.1,.99],n:[.02,-.995,.10],curl:[62,80,48],thumb:'under',r:.0165},torso:-.02,name:['ASO PISTA',.24,.022,[.5545,.283],[.40,.43],0]}};
+export async function loadCycle(t,dir='./cars/cycle-'){if(real[t])return true;try{const b=await bytes(dir+t+'.bin'),n=new DataView(b).getUint32(0,true);real[t]={b,o:4+n,h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)))};return true}catch(e){console.warn('bike model',t,e.message);return false}}
+const madeGroups=()=>{const g={};for(const k of['frame','steer','fw','rw','crank','pedL','pedR','stand'])g[k]=new T.Group;return g};
+const paintMats=c=>[mirror(new T.MeshPhysicalMaterial({color:c,roughness:.34,metalness:.28,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide})),new T.MeshPhysicalMaterial({color:0x121316,roughness:.3,clearcoat:1,side:T.DoubleSide})];
+function modelCycle(type){const M=mats(),spec=CYCLES[type],{b,o,h}=real[type],F=FIT[type],root=new T.Group,groups=madeGroups(),[paint,ink]=paintMats(spec.color);
+ const D={R:h.R,bb:h.bb,front:h.front,rear:h.rear,hb:h.hb,ht:h.ht,sad:F.sad},nv=h.parts.reduce((a,p)=>a+p.n,0),vs=new Int16Array(b,o,nv*6),is=new Uint16Array(b,o+nv*12);let v=0,k=0,tube=[];
+ for(const p of h.parts){const P=new Float32Array(p.n*3),N=new Int16Array(p.n*3),U=new Float32Array(p.n*2),wheel=p.g=='fw'||p.g=='rw';for(let i=0;i<p.n;i++){const a=(v+i)*6;for(let j=0;j<3;j++){P[i*3+j]=vs[a+j]/16384;N[i*3+j]=vs[a+3+j]}const x=P[i*3],y=P[i*3+1],z=P[i*3+2];
+   if(wheel){U[i*2]=Math.atan2(z,y)/6.2832;U[i*2+1]=Math.atan2(x,Math.hypot(y,z)-h.R+.02)/6.2832}else if(p.m=='perf'){const flat=Math.abs(N[i*3+1])>23000;U[i*2]=x*26;U[i*2+1]=(flat?z:y)*26}else{U[i*2]=x*4;U[i*2+1]=(y+z)*2}}
+  const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3,true));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setIndex(new T.BufferAttribute(is.slice(k,k+p.i),1));v+=p.n;k+=p.i;
+  const q=new T.Mesh(g,p.m=='paint'?paint:p.m=='ink'?ink:M[p.m]);q.castShadow=q.receiveShadow=true;groups[p.g].add(q);if(p.g=='frame'&&(p.m=='paint'||p.m=='ink'))tube.push(q)}
+ groups.fw.position.set(0,D.R,D.front);groups.rw.position.set(0,D.R,D.rear);groups.crank.position.set(0,D.bb,0);groups.pedL.position.set(h.px,-h.crank,0);groups.pedR.position.set(-h.px,h.crank,0);
+ // the name, laid onto the middle of the tube point by point
+ const[words,W,H,mid,dir]=F.name,tx=canvasTex(1024,160,(g,w,q)=>{g.fillStyle='#111';g.font='800 132px Overpass,"Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(words,w/2,q/2+8,w-20)}),logo=new T.MeshStandardMaterial({map:tx,transparent:true,roughness:.35,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),ray=new T.Raycaster,dl=Math.hypot(...dir),dy=dir[0]/dl,dz=dir[1]/dl;
+ for(const s of[1,-1]){const at=w=>{ray.set(V(s*.3,mid[0]+dz*w,mid[1]-dy*w),V(-s,0,0));return ray.intersectObjects(tube,false)[0]?.point.x*s>.004};let lo=0,hi=0;while(lo>-.05&&at(lo-.001))lo-=.001;while(hi<.05&&at(hi+.001))hi+=.001;const mw=(lo+hi)/2,nx=14,ny=6,pos=[],uv=[],ix=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const u=(i/nx-.5)*W,w=(j/ny-.5)*H+mw,y=mid[0]+dy*u+dz*w,z=mid[1]+dz*u-dy*w;ray.set(V(s*.3,y,z),V(-s,0,0));const hit=ray.intersectObjects(tube,false)[0];pos.push(hit&&hit.point.x*s>.004?hit.point.x+s*.0007:0,y,z);uv.push(s>0?1-i/nx:i/nx,j/ny)}
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,q=[a,a+1,a+nx+1,a+nx+2];if(q.some(e=>!pos[e*3]))continue;s>0?ix.push(q[0],q[2],q[1],q[1],q[2],q[3]):ix.push(q[0],q[1],q[2],q[1],q[3],q[2])}
+  const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();logo.side=T.DoubleSide;groups.frame.add(new T.Mesh(g,logo))}
+ if(spec.electric){const g=new T.Mesh(sweep([[.05,.275,-.10],[.085,.16,-.13],[.115,.012,-.155]],[[.007,.007],[.007,.007],[.007,.007]],12,8),M.dark);groups.stand.add(g)}
+ return finish({type,spec,D,root,groups,hands:F.hands,torso:F.torso,paint,ink,logo,CL:h.crank,px:h.px,bar:V(...F.bar),at:F.screen,plain:F.name[5],model:true})}
+export const makeCycle=type=>real[type]?modelCycle(type):codedCycle(type);
 // ---------- the build ----------
-export function makeCycle(type){const M=mats(),spec=CYCLES[type],root=new T.Group,bin=new Map,groups={frame:new T.Group,steer:new T.Group,fw:new T.Group,rw:new T.Group,crank:new T.Group,pedL:new T.Group,pedR:new T.Group,stand:new T.Group};
+function codedCycle(kind){const type=kind=='cruiser'?'electric':kind,M=mats(),spec=CYCLES[kind],root=new T.Group,bin=new Map,groups={frame:new T.Group,steer:new T.Group,fw:new T.Group,rw:new T.Group,crank:new T.Group,pedL:new T.Group,pedR:new T.Group,stand:new T.Group};
  const paint=mirror(new T.MeshPhysicalMaterial({color:spec.color,roughness:.34,metalness:.28,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide})),ink=new T.MeshPhysicalMaterial({color:0x121316,roughness:.3,clearcoat:1,side:T.DoubleSide});M.pnt=undefined;
  const put=(grp,mat,...gs)=>{const k=grp+'|'+mat;let a=bin.get(k);a||bin.set(k,a=[]);for(let g of gs){g=g.index?g.toNonIndexed():g;for(const n of Object.keys(g.attributes))if(!['position','normal','uv'].includes(n))g.deleteAttribute(n);a.push(g)}};
  const F=(m,...g)=>put('frame',m,...g),St=(m,...g)=>put('steer',m,...g),both=f=>{for(const s of[1,-1])f(s)};
@@ -109,15 +138,18 @@ export function makeCycle(type){const M=mats(),spec=CYCLES[type],root=new T.Grou
   logo=text('ASO PISTA',.27,.047,[.475,.235],[.40,.43],.0206,'#f4f4f0');hands={p:[.1805,.703,.643],f:[0,-.42,.905],n:[-1,0,0],curl:[52,72,44],thumb:'side',r:.0165};torso=-.02}
  M.paint=paint;M.ink=ink;
  for(const[k,a]of bin){const[g,m]=k.split('|'),q=new T.Mesh(merge(a),m=='paint'?paint:m=='ink'?ink:M[m]);q.castShadow=q.receiveShadow=true;groups[g].add(q)}
+ return finish({type:kind,spec,D,root,groups,hands,torso,paint,ink,logo,CL,px:(type=='electric'?.074:.066)*1.10+.05,bar:type=='road'?V(0,.89,.53):type=='electric'?V(0,1.10,.43):type=='bmx'?V(0,.95,.43):V(0,.80,.55)})}
+// what every bike shares: how it steers, rolls and is held
+function finish({model=false,plain,type,spec,D,root,groups,hands,torso,paint,ink,logo,CL,px,bar,at=[1.146,.452,-.62,1]}){const M=mats(),axisA=V(0,D.ht[0]-D.hb[0],D.ht[1]-D.hb[1]).normalize(),head=V(0,D.ht[0],D.ht[1]);
  groups.crank.add(groups.pedL,groups.pedR);groups.steer.add(groups.fw);root.add(groups.stand,groups.frame,groups.steer,groups.rw,groups.crank);
  // screen on the electric bike
- let screen=null;if(type=='electric'){const c=document.createElement('canvas');c.width=320;c.height=400;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const G=new T.Group,b=new T.Mesh(new T.BoxGeometry(.098,.012,.124),M.blk),f=new T.Mesh(new T.PlaneGeometry(.09,.1125),new T.MeshBasicMaterial({map:t,toneMapped:false}));f.rotation.set(-Math.PI/2,0,Math.PI);f.position.y=.0068;G.add(b,f);const ar=new T.Mesh(cyl([0,-.03,0],[0,0,0],.012),M.blk);G.add(ar);G.position.set(0,1.146,.452);G.rotation.x=-.62;groups.steer.add(G);screen={c,x:c.getContext('2d'),t}}
+ let screen=null;if(spec.electric){const c=document.createElement('canvas');c.width=320;c.height=400;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const G=new T.Group,b=new T.Mesh(new T.BoxGeometry(.098,.012,.124),M.blk),f=new T.Mesh(new T.PlaneGeometry(.09,.1125),new T.MeshBasicMaterial({map:t,toneMapped:false}));f.rotation.set(-Math.PI/2,0,Math.PI);f.position.y=.0068;G.add(b,f);const ar=new T.Mesh(cyl([0,-.03,0],[0,0,0],.012),M.blk);G.add(ar);G.position.set(0,at[0],at[1]);G.rotation.x=at[2];G.scale.setScalar(at[3]);groups.steer.add(G);screen={c,x:c.getContext('2d'),t}}
  // bell clamps on beside the stem on every bike
  const pp=V(0,0,0),q0=new T.Quaternion;let ang=0;
- const api={type,spec,D,root,groups,hands,torso,screen,paint,ink,logo,head,axisA,crankLen:CL,wheelR:D.R,bar:type=='road'?V(0,.89,.53):type=='electric'?V(0,1.10,.43):type=='bmx'?V(0,.95,.43):V(0,.80,.55),
-  setColor(c){paint.color.set(c);if(type!='track'&&type!='electric'){const l=paint.color.r*.3+paint.color.g*.59+paint.color.b*.11;logo.color.set(l<.12?'#ffffff':'#ffffff');logo.map.image.getContext('2d').globalCompositeOperation='source-atop';const g=logo.map.image.getContext('2d');g.fillStyle=l<.14?'#f2f2ee':'#111214';g.fillRect(0,0,1024,160);logo.map.needsUpdate=true}},
+ const api={type,model,spec,D,root,groups,hands,torso,screen,paint,ink,logo,head,axisA,crankLen:CL,wheelR:D.R,bar,
+  setColor(c){paint.color.set(c);if(plain==null&&(type=='track'||spec.electric))return;const l=paint.color.r*.3+paint.color.g*.59+paint.color.b*.11,g=logo.map.image.getContext('2d');g.globalCompositeOperation='source-atop';g.fillStyle=plain||(l<.14?'#f2f2ee':'#111214');g.fillRect(0,0,1024,160);logo.map.needsUpdate=true},
   steer(st){q0.setFromAxisAngle(axisA,-st);groups.steer.quaternion.copy(q0);groups.steer.position.copy(head).sub(pp.copy(head).applyQuaternion(q0))},
-  roll(d,crank){groups.fw.rotation.x+=d/D.R;groups.rw.rotation.x+=d/D.R;groups.crank.rotation.x=crank;groups.pedL.rotation.x=groups.pedR.rotation.x=-crank},
-  pedal(s,o){const x=s*(type=='electric'?.074:.066)*1.10+s*.05,a=groups.crank.rotation.x,y=-s*CL;return o.set(x,D.bb+Math.cos(a)*y,Math.sin(a)*y)},
+  roll(d,crank,back=d){groups.fw.rotation.x+=d/D.R;groups.rw.rotation.x+=back/D.R;groups.crank.rotation.x=crank;groups.pedL.rotation.x=groups.pedR.rotation.x=-crank},
+  pedal(s,o){const x=s*px,a=groups.crank.rotation.x,y=-s*CL;return o.set(x,D.bb+Math.cos(a)*y,Math.sin(a)*y)},
   grip(s,o){return o.set(hands.p[0]*s,hands.p[1],hands.p[2]).applyQuaternion(groups.steer.quaternion).add(groups.steer.position)},gripQ:()=>groups.steer.quaternion};
  api.setColor(spec.color);return api}

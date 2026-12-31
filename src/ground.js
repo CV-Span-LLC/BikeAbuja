@@ -147,7 +147,7 @@ export function makeRoads(scene){
    // along an opening the tar reaches over the joint, and kerb and pavement stay under it
    for(const p of P)for(const s of[-1,1]){const w=((s<0?p.jl:p.jr)?L==2?hw+.65:Math.min(hw,r.w/2-.2):hw)*p.m*s;vert(p,hw*s,p.rx*w,p.rz*w)}
    for(let i=0;i<N-1;i++){const a=base+i*2;B.i.push(a,a+1,a+2,a+2,a+1,a+3)}
-   if(L<3)for(const e of[0,N-1]){const p=P[e];if(p.o>.3&&(L<2||p.cont))continue;base=B.p.length/3;const q={...p,g:-9};vert(q,0,0,0);const n=hw>3?12:8;for(let i=0;i<=n;i++){const t=i/n*6.2832;const ex=Math.cos(t)*hw,ez=Math.sin(t)*hw;q.s=p.s+(L==0?ex*p.rz-ez*p.rx:0);vert(q,L==0?(ex*p.rx+ez*p.rz)*.98:hw*.8,ex,ez)}for(let i=1;i<=n;i++)B.i.push(base,base+i+1,base+i)}};
+   if(L<3)for(const e of[0,N-1]){const p=P[e];if(e&&r.flush)continue;if(p.o>.3&&(L<2||p.cont))continue;base=B.p.length/3;const q={...p,g:-9};vert(q,0,0,0);const n=hw>3?12:8;for(let i=0;i<=n;i++){const t=i/n*6.2832;const ex=Math.cos(t)*hw,ez=Math.sin(t)*hw;q.s=p.s+(L==0?ex*p.rz-ez*p.rx:0);vert(q,L==0?(ex*p.rx+ez*p.rz)*.98:hw*.8,ex,ez)}for(let i=1;i<=n;i++)B.i.push(base,base+i+1,base+i)}};
   const hw=r.w/2;
   if(r.c==0){ribbon(0,hw,.05);continue}
   if(!r.lift)ribbon(0,hw+(r.c>=3?2.7:r.c==2?1.9:.6),.05);

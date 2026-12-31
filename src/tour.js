@@ -4,7 +4,7 @@ import{W,height,clamp,lerp}from'./world.js';
 import{PLACES}from'./landmarks.js';
 // d: how far away, e: how high (radians), a: from which side (radians, -1.57 looks east), k: aim at this part of its height
 export const TOUR={
- gate:{d:84,e:.045,a:-1.32,k:.50,o:9,say:'The white gateway to the capital, with its flag on cables and a 37-jet fountain.'},
+ gate:{d:84,e:.045,a:-1.32,k:.50,o:9,say:'The white gateway to the capital, with its flag on cables and a fountain of 37 jets.'},
  mosque:{d:300,e:.13,a:-1.15,k:.42,say:'A gold dome and four minarets in the middle of the city.'},church:{d:215,e:.14,a:-2.1,k:.45,say:'Steep white gables and a needle spire, minutes from the mosque.'},
  assembly:{d:330,e:.15,a:-.92,k:.5,say:'The green dome at the end of the grandest road in Abuja.'},fountain:{d:62,e:.20,a:-1.3,k:.9,say:'Water, trees and an easy first ride in the Three Arms Zone.'},
  hilton:{d:260,e:.20,a:.42,k:.5,say:'Leafy Maitama streets around the city’s best-known hotel.'},wtc:{d:430,e:.13,a:-2.2,k:.42,say:'Wide roads by the new towers on the way to the airport.'},
@@ -24,4 +24,5 @@ export function makeTour(items,{arrive,calm}){let i=0,t=1,from=null,s={x:0,y:0,z
   frame(dt,cam,tall){clock+=dt;const r=rest(i),sway=calm?0:Math.sin(clock*.055)*.42,b={...r,a:r.a+turn+sway,d:r.d*zoom*(tall?1.35:1),e:clamp(r.e+tilt,.05,1.1)};
    if(t<1){const far=Math.hypot(b.x-from.x,b.z-from.z);t=Math.min(1,t+dt/clamp(1.5+far/2600,1.6,3.2));const e=ease(t),up=Math.sin(e*Math.PI);let da=b.a-from.a;da=Math.atan2(Math.sin(da),Math.cos(da));for(const k of['x','y','z'])s[k]=lerp(from[k],b[k],e);s.a=from.a+da*e;s.d=lerp(from.d,b.d,e)+far*.22*up;s.e=lerp(from.e,b.e,e)+.34*up*Math.min(1,far/1500);if(!landed&&t>.45){landed=true;arrive(items[i])}}else Object.assign(s,b);
    const c=Math.cos(s.e),x=s.x+Math.sin(s.a)*c*s.d,z=s.z+Math.cos(s.a)*c*s.d;let y=s.y+Math.sin(s.e)*s.d,g=height(x,z)+9;for(let u=-24;u<=24;u+=24)for(let v=-24;v<=24;v+=24)for(const q of W.bh.at(x+u,z+v))if(x>q.x0-14&&x<q.x1+14&&z>q.z0-14&&z<q.z1+14)g=Math.max(g,height(q.x,q.z)+q.h+7);
-   s.cy=s.cy===undefined?Math.max(y,g):Math.max(y,lerp(s.cy,g,1-Math.exp(-dt*3)));if(s.cy<g-6)s.cy=g-6;cam.position.set(x,Math.max(y,Math.min(s.cy,Math.max(y,g))),z);cam.lookAt(tip.set(s.x,s.y,s.z));cam.fov=tall?52:40}}}
+   s.cy=s.cy===undefined?Math.max(y,g):Math.max(y,lerp(s.cy,g,1-Math.exp(-dt*3)));if(s.cy<g-6)s.cy=g-6;cam.position.set(x,Math.max(y,Math.min(s.cy,Math.max(y,g))),z);cam.lookAt(tip.set(s.x,s.y,s.z));cam.fov=tall?52:40;if(!tall){const w=Math.tan(.349)*cam.aspect;cam.rotateOnWorldAxis(UP,Math.atan(w*clamp((cam.aspect-1.1)*.35,0,.2)))}cam.rotateX(tall?-.055:.015)}}}
+const UP=new T.Vector3(0,1,0);

@@ -35,7 +35,13 @@ export const WORDS={
  row:['Oga, you no see me?','Why you dey ride like this?','You wan wound person?','Is this how you ride?','You for say sorry na!','Wetin be this now?','Na road be this, no be race track!','Look where you are going!','You nearly hit me!','Who teach you to ride?'],
  calm:['Oya, dey go. Just be careful.','Next time, shine your eye.','No wahala. Ride well.','I don forgive you. Carry go.','Abeg, take am easy.'],
  left:['Come back here!','Where you dey run go?','Na so you go just go?','You no go even say sorry?'],
+ cop_stop:['Park! Park well!','Driver, stop there!','Slow down! Clear to the side!'],
+ cop_ask:['Good day, sir. Your particulars, please.','Licence and vehicle papers.','Wind down your glass, please.','Where you dey come from?','Open your boot, make I see.'],
+ cop_ok:['Oya, carry go. Safe journey.','Everything complete. Move on.','Thank you, sir. You fit dey go.'],
+ cop_bike:['Bicycle, pass! Ride safe.','Well done, my friend. Pass.','Slow down small. Na checkpoint be this.'],
+ cop_hit:['Hey! You wan jam police?','Oga rider, stop there!','You no see uniform?'],
+ cop_patrol:['Good day! Ride safe o!','Shine your eye for road!'],
  driver:['Oga, commot for road!','Shift small, abeg!','You dey block road o!','Please, move to the side!','Clear road, abeg!'],
  help:['Oya, reverse small!','You, move! You, wait!','Come, come, come. Stop!','Shift small, make e pass!','Easy, easy. One by one!']};
 // groups that only men say: bus conductors, drivers, the car wash boys and the football teams
-export const MEN=['v_wash','v_park','v_one','v_ball','goal','driver','v_friday','v_suya'];
+export const MEN=['v_wash','v_park','v_one','v_ball','goal','driver','v_friday','v_suya','cop_stop','cop_ask','cop_ok','cop_bike','cop_hit','cop_patrol'];

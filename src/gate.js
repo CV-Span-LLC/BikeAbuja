@@ -6,8 +6,16 @@ import{patch,U}from'./ground.js';
 import{addPost}from'./posts.js';
 export const GATE={x:-4511,z:2683,a:Math.atan2(-.85,.53),u:3,v:63};
 const local=(x,z)=>{const s=Math.sin(GATE.a),c=Math.cos(GATE.a),X=x-GATE.x,Z=z-GATE.z;return[X*c-Z*s,X*s+Z*c]};
+// A small track in the map data runs on to where the plaza now lies. It bends to meet the rim square on, and stops there.
+// `p` is the road's points in order; gives back the points to use, or null when the road has nothing to do with the plaza.
+export function endAtStone(p){const R=32.96,at=q=>{const[u,v]=local(q.x,q.z);return[u,v,Math.hypot(u,v-6)]},n=p.length,e=at(p[n-1]);if(n<3||e[2]>R)return null;
+ let k=n-1;while(k>0&&at(p[k])[2]<R+7)k--;if(k<1||at(p[k])[2]>60)return null;
+ const[bu,bv,br]=at(p[k]),[au,av]=at(p[k-1]),l=Math.hypot(bu-au,bv-av),f=Math.min(1,8/l),su=bu+(au-bu)*f,sv=bv+(av-bv)*f,ru=bu/br*R,rv=6+(bv-6)/br*R,s=Math.sin(GATE.a),c=Math.cos(GATE.a),out=p.slice(0,k).map(q=>({x:q.x,z:q.z,o:q.o,j:q.j}));
+ for(let i=0;i<=8;i++){const t=i/8,m=1-t,u=m*m*su+2*m*t*bu+t*t*ru,v=m*m*sv+2*m*t*bv+t*t*rv;out.push({x:GATE.x+u*c+v*s,z:GATE.z-u*s+v*c,o:0,j:0})}return out}
 // stone underfoot: the round plaza and the way up to it
 export const paved=(x,z)=>{if(Math.abs(x-GATE.x)>95||Math.abs(z-GATE.z)>95)return false;const[u,v]=local(x,z);return Math.hypot(u,v-6)<33||Math.abs(u)<5.5&&v>30&&v<GATE.end};
+// how high the stone lies there: the round plaza is level, the way up follows the ground
+export const stoneY=(x,z)=>{if(!paved(x,z))return-1e9;const[u,v]=local(x,z);return Math.hypot(u,v-6)<33?Math.max(height(GATE.x,GATE.z)+.14,v>30&&Math.abs(u)<5.5?height(x,z)+.07:-1e9):height(x,z)+.07};
 // where a ride from the gate begins, facing it
 export const gateStart=()=>{const s=Math.sin(GATE.a),c=Math.cos(GATE.a),{u,v}=GATE,x=GATE.x+u*c+v*s,z=GATE.z-u*s+v*c;let r=null,b=1e9;for(const q of W.roads)if(q.c==3)for(const p of q.p){const d=Math.hypot(p.x-x,p.z-z);if(d<b){b=d;r=q}}return{x,z,h:Math.atan2(GATE.x-x,-(GATE.z-z)),r}};   // a: which way the front looks (south-west, towards traffic from the airport)
 const mirror=g=>{const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){p.setX(i,-p.getX(i));n.setX(i,-n.getX(i))}for(let i=0;i<p.count;i+=3)for(const a of[p,n]){const v=[a.getX(i+1),a.getY(i+1),a.getZ(i+1)];a.setXYZ(i+1,a.getX(i+2),a.getY(i+2),a.getZ(i+2));a.setXYZ(i+2,...v)}return g};

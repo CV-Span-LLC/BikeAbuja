@@ -65,11 +65,13 @@ def mix(o,p,uv,C,s): # paint, trim, lamps, tyres and rims out of one texture. p 
     c=texels(o,uv);T=p.reshape(-1,3,3).mean(1);l=c.mean(1);sat=c.max(1)-c.min(1);wh=np.zeros(len(T),bool);red=(sat>.22)&(c[:,0]>c[:,1]*2.0)&(c[:,0]>c[:,2]*1.6);amb=(sat>.3)&(c[:,0]>c[:,2]*2)&~red
     wf,wr,R=C['wh'];r=np.minimum(np.hypot(T[:,1]-R,T[:,2]-wf),np.hypot(T[:,1]-R,T[:,2]-wr));wh=(r<R*1.04)&(np.abs(T[:,0])>C.get('wx',.56))
     if C.get('mixw')and o.data.materials[0].name not in C['mixw']:wh[:]=False
-    ty=wh&(r>R*C.get('tr',.70));G=[(ty,TYR),(wh&~ty&(l>C.get('rl',.22)),RIM),(wh&~ty&(l<=C.get('rl',.22)),(2,0x1c1d1f,.4))];b=~wh
+    ty=wh&(r>R*C.get('tr',.70));ty&=(l<C.get('td',9))|(r>R*.80);G=[(ty,TYR),(wh&~ty&(l>C.get('rl',.22)),RIM),(wh&~ty&(l<=C.get('rl',.22)),(2,0x1c1d1f,.4))];b=~wh
     end=np.abs(T[:,2])>1.45
     if C.get('vc'):gl=b&(l<.1)&(T[:,1]>C['belt'])&(T[:,2]<1.25)&(T[:,2]>C['gz']);pn=b&(sat>.4)&(c[:,0]<.7);lr=b&(sat>.6)&(c[:,0]>.8)&(T[:,2]<-1.2);w_=b&(l>.95)&(T[:,2]>1);return G+[(gl,WIN),(pn,PNT),(lr,LRED),(w_,LMP),(b&~gl&~pn&~lr&~w_&(l<.6),BLK),(b&~gl&~pn&~lr&~w_&(l>=.6),DIM)]
     if C.get('yel'):pn=b&(sat>.3)&(c[:,1]>c[:,0]*.5);red&=~pn;amb&=False
-    elif 'pl' in C:pn=b&(l>C['pl'])&~red&~amb
+    elif 'pl' in C:
+        pn=b&(l>C['pl'])&~red&~amb
+        if 'trim' in C:pn|=b&~red&~amb&(np.abs(T[:,0])>.6)&(np.abs(T[:,2])<2.15)&(T[:,1]<C['trim']) # rubbing strips in the colour of the car: cut out triangle by triangle their edges come out torn
     else:pn=np.zeros(len(T),bool)
     red&=b&(T[:,2]<-1.2);amb&=b&end;rest=b&~pn&~red&~amb;dk=l<C.get('dk',.33);return G+[(pn,PNT),(red,LRED),(amb,AMB),(rest&dk,BLK),(rest&~dk,CHR if 'pl' not in C else BLK)]
 # axes: game x (left), y (up), z (forward) out of Blender x, y, z
@@ -84,7 +86,7 @@ CARS={
  'prado':dict(bo=.045,bulb=('Car_front_glass',),br=.042,f='prado',rule=prado,ax=lambda p:np.stack([p[:,0],p[:,2],-p[:,1]],1),L=4.84,far=.14,py=.69,ry=.96,cull=1,tyres=1,belt=1.15),
  'gwagon':dict(f='gwagon',rule=gwagon,ax=lambda p:np.stack([p[:,0],p[:,2],-p[:,1]],1),L=4.82,far=.35,py=.58,ry=.62,belt=1.16,glass=1),
  'golf':dict(st=(.94,1.02,1),top=1.52,lamp=(.38,.9,.54,.74,1.45),rlamp=(.50,.62,.86),rows=[-.02,-.80],f='golf',rule=golf,ax=lambda p:np.stack([p[:,0],p[:,2],-p[:,1]],1),L=4.15,far=.16,py=.40,ry=.52,cull=1,tyres=1,belt=.98,near=25000,wh=(1.25,-1.26,.305),pl=.30,bulb=('Extra20111Mtl',)),
- 'p406':dict(top=1.45,tt=.93,tx=.42,lamp=(.40,.9,.55,.78,1.7),f='p406',rule=p406,ax=AX1,L=4.60,far=.14,py=.42,ry=.60,cull=1,tyres=1,belt=.96,near=19000,wh=(1.36,-1.34,.31),pl=.42,mixw=('RlWheel1Mtl',),bulb=('Glass1Mtl',)),
+ 'p406':dict(top=1.45,tt=.93,tx=.42,lamp=(.40,.9,.55,.78,1.7),f='p406',rule=p406,ax=AX1,L=4.60,far=.14,py=.42,ry=.60,cull=1,tyres=1,belt=.96,near=29000,wh=(1.36,-1.34,.31),pl=.42,trim=.66,td=.25,mixw=('RlWheel1Mtl',),bulb=('Glass1Mtl',)),
  'rx':dict(tt=1.12,tx=.30,f='rx',rule=rx,ax=AX1,L=4.77,far=.14,py=.50,ry=.95,cull=1,tyres=1,belt=1.10,near=20000,drop='Ch33|Icos',bulb=('HeadlightGlass.002',)),
  'accord07':dict(rows=[-.08,-.90],f='accord07',rule=accord07,ax=lambda p:np.stack([p[:,1],p[:,2],p[:,0]],1),L=4.80,far=.14,py=.42,ry=.86,cull=1,tyres=1,belt=.95,near=19000,bulb=('Material.006',)),
  'benz':dict(rows=[-.10,-.95],f='benz',rule=benz,ax=AX1,L=4.88,far=.14,py=.42,ry=.62,cull=1,tyres=1,belt=.98,near=20000,bulb=('Translucent_Glass_Gray',)),
@@ -134,13 +136,15 @@ def texels(o,uv): # the texture's colour in the middle of each triangle
     im=l.image;w,h=im.size;A=np.empty(w*h*4,np.float32);im.pixels.foreach_get(A);A=A.reshape(h,w,4);c=uv.reshape(-1,3,2).mean(1)%1;return A[(c[:,1]*h).astype(int)%h,(c[:,0]*w).astype(int)%w,:3]
 def seen(parts): # which triangles can be seen from outside, by rays from their middle to the open air
     from mathutils.bvhtree import BVHTree
-    P=np.concatenate([x[1]for x in parts]);n=len(P)//3;t=BVHTree.FromPolygons(P.tolist(),np.arange(n*3).reshape(-1,3).tolist());T=P.reshape(-1,3,3);C=T.mean(1);N=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-12
+    P=np.concatenate([x[1]for x in parts]);n=len(P)//3;t=BVHTree.FromPolygons(P.tolist(),np.arange(n*3).reshape(-1,3).tolist());T=P.reshape(-1,3,3);C=T.mean(1);N=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ar=np.linalg.norm(N,axis=1)/2;N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-12
     D=np.array([[math.cos(a)*math.cos(e),math.sin(e),math.sin(a)*math.cos(e)]for e,k in((.02,10),(.35,10),(.8,6),(-.12,8))for a in np.arange(k)*2*math.pi/k+e]);ok=np.zeros(n,bool);dot=N@D.T;order=np.argsort(-np.abs(dot),1)
     for i in range(n):
-        c=C[i];m=N[i]
-        for j in order[i][:14]:
-            d=D[j];s_=1 if dot[i,j]>0 else -1
-            if t.ray_cast((c+m*s_*.002).tolist(),d.tolist(),9)[0]is None:ok[i]=True;break
+        c=C[i];m=N[i] # a large panel can lie half under a trim strip: try near its corners and edges as well
+        for c in([c]if ar[i]<2e-4 else[c]+[c*.12+T[i][k]*.88 for k in range(3)]+[c*.1+(T[i][k]+T[i][(k+1)%3])*.45 for k in range(3)]):
+            for j in order[i][:14]:
+                d=D[j];s_=1 if dot[i,j]>0 else -1
+                if t.ray_cast((c+m*s_*.002).tolist(),d.tolist(),9)[0]is None:ok[i]=True;break
+            if ok[i]:break
     return ok
 def weld(p,q,uv,part):
     k=np.concatenate([np.round(p*5e3),np.round(q*40),np.round(uv*8192),part[:,None]],1).astype(np.int32);_,i,inv=np.unique(k,axis=0,return_index=True,return_inverse=True)

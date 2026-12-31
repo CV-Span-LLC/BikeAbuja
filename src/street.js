@@ -21,7 +21,7 @@ function shot(P,n,x,z,a,{rate=1,at=0}={}){const b=clips[n];if(!b)return;const c=
 const HONK=['honk_1','honk_2','honk_3','honk_4'];
 // a car close by uses its horn (kinds 0-3 and 9 of sound.js); false when there is no recording to play, or somebody has only just done so
 export function carHorn(P,q){if(state!=2||!G||!desk())return false;if(hush>0)return true;hush=2.2;const r=.88+(Math.abs(q.x*7+q.z*3)%1)*.26,n=pick(HONK);shot(P,n,q.x,q.z,L.honk,{rate:r});if(!q.long&&R()<.4)shot(P,n,q.x,q.z,L.honk-1,{rate:r,at:.36});return true}
-const DIESEL=/van|hilux|escort|ambulance|bullion|fire|cruiser|prado/,BIKE=/keke|okada|courier|outrider/;
+const DIESEL=/van|hilux|escort|police|ambulance|bullion|fire|cruiser|prado/,BIKE=/keke|okada|courier|outrider/;
 // o: {on, P, night, time, folk, cars, kinds, stalls, blds, womanly}
 export function street(dt,o){if(!broken)try{life(dt,o)}catch(e){broken=true;G?.all.gain.setTargetAtTime(0,G.c.currentTime,.1);console.warn('street sounds stopped',e)}}// never worth stopping the ride for
 function life(dt,o){const D=desk();if(!D)return;if(!state)load(D.c);if(state!=2)return;if(!G)build(D);const{P,night}=o,still=o.on&&Math.abs(P.v)<.7,tk=.15;hush-=dt;

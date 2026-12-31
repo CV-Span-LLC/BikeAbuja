@@ -15,6 +15,8 @@ ENV NODE_ENV=production HOST=0.0.0.0 PORT=8096 DATA_FILE=/data/ride.db
 COPY package.json ./
 COPY server server
 COPY admin admin
+# the credits, legal pages and controls are written once, for the game and the web pages
+COPY src/legal.js src/keys.js src/
 # The server reads place names and roads from the game's own map.
 COPY public/data/city.json public/data/roads.bin public/data/
 COPY --from=build /app/dist dist

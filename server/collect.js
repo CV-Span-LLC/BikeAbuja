@@ -1,6 +1,6 @@
 // Takes the small anonymous reports the game sends every 20 seconds and adds them to the visit they belong to.
 // No name, email or IP address is stored. The country comes from the hosting company's header if there is one, else from the device's time zone.
-import { PLACES, BIKES, FEATURES, TIMES, AREAS, BOX, street } from './catalog.js'
+import { PLACES, BIKES, FEATURES, TIMES, AREAS, BOX, HIDDEN, HITS, VENUES, street } from './catalog.js'
 
 const zones = new Map()
 for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++) {
@@ -24,6 +24,10 @@ const ID = /^[a-z0-9]{16,40}$/, GEO = {
   cloudflare: ['cf-ipcountry', 'cf-region', 'cf-ipcity'], vercel: ['x-vercel-ip-country', 'x-vercel-ip-country-region', 'x-vercel-ip-city']
 }
 const plain = v => { if (!v) return null; try { return text(decodeURIComponent(v), 60) } catch { return text(v, 60) } }
+
+const VALUES = { found: HIDDEN, hit: HITS, visit: VENUES }
+// where in the game's Abuja each rider was last seen, for the live map. Kept in memory only, never stored
+export const spots = new Map()
 
 export function collect(db, m, headers, geo, now = Date.now()) {
   const ua = String(headers['user-agent'] || '')
@@ -66,12 +70,16 @@ export function collect(db, m, headers, geo, now = Date.now()) {
       db.run('INSERT INTO rides VALUES(?,?,?,?,?)', m.s, n, now, r.place, r.bike); db.run('UPDATE sessions SET rides=? WHERE id=?', n, m.s)
     }
     for (const [k, v] of entries(m.events, 40)) {
-      const [n, ...rest] = k.split(':'), val = rest.join(':'), ok = n === 'time' ? TIMES.includes(val) : n === 'day' ? /^(Weekday|Friday|Sunday)$/.test(val) : n === 'bike' ? BIKES[val] : n === 'assist' ? /^(Eco|Tour|Turbo)$/.test(val) : val === ''
+      const [n, ...rest] = k.split(':'), val = rest.join(':'), ok = n === 'time' ? TIMES.includes(val) : n === 'day' ? /^(Weekday|Friday|Sunday)$/.test(val) : n === 'bike' ? BIKES[val] : n === 'assist' ? /^(Eco|Tour|Turbo)$/.test(val) : n === 'light' ? /^(on|off)$/.test(val) : VALUES[n] ? Object.hasOwn(VALUES[n], val) : val === ''
       if (Object.hasOwn(FEATURES, n) && ok && num(v, 500)) db.run('INSERT INTO events VALUES(?,?,?,?) ON CONFLICT DO UPDATE SET n=n+excluded.n', m.s, n, val, Math.round(num(v, 500)) || 1)
     }
     for (const e of Array.isArray(m.errors) ? m.errors.slice(0, 5) : []) {
       const msg = text(e?.m, 200); if (msg && db.get('SELECT count(*) n FROM errors WHERE session=?', m.s).n < 20)
         db.run('INSERT INTO errors VALUES(?,?,?,1,?) ON CONFLICT DO UPDATE SET n=n+1, last=excluded.last', m.s, msg, text(e.at, 80) || '', now)
+    }
+    if (Array.isArray(m.at) && m.at.every(Number.isFinite) && m.at[0] >= BOX[0] && m.at[0] < BOX[1] && m.at[1] >= BOX[2] && m.at[1] < BOX[3]) {
+      if (spots.size > 4000) for (const [k, p] of spots) if (now - p.t > 12e4) spots.delete(k)
+      if (spots.size < 8000) spots.set(m.s, { x: Math.round(m.at[0]), z: Math.round(m.at[1]), t: now })
     }
     return 'ok'
   })

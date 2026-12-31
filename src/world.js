@@ -1,4 +1,5 @@
 // Loads the city data and answers "how high is the ground / which road is this / is there a wall here".
+import{GATE,endAtStone}from'./gate.js';
 import{shapePark}from'./park.js';
 export const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -27,8 +28,9 @@ export async function load(onProgress){
   const r={id:i,c,one:!!(fl&1),lift:!!(fl&2),w,name:W.names[nm],p:[],len:0};
   for(let k=0;k<np;k++){const x=d.getInt16(o,true)/S+CX,z=d.getInt16(o+2,true)/S,q=d.getUint16(o+4,true);o+=6;
    if(k)r.len+=Math.hypot(x-r.p[k-1].x,z-r.p[k-1].z);r.p.push({x,z,o:(q&32767)/100,j:q>>15,s:r.len})}
+  if(c==1&&Math.hypot(r.p.at(-1).x-GATE.x,r.p.at(-1).z-GATE.z)<45){const q=endAtStone(r.p);if(q){r.len=0;q.forEach((e,k)=>{if(k)r.len+=Math.hypot(e.x-q[k-1].x,e.z-q[k-1].z);e.s=r.len});r.p=q;r.flush=true}}
   W.roads.push(r);
-  for(let k=0;k+1<np;k++){const a=r.p[k],b=r.p[k+1],m=w/2+4;W.rh.add(Math.min(a.x,b.x)-m,Math.min(a.z,b.z)-m,Math.max(a.x,b.x)+m,Math.max(a.z,b.z)+m,{r,k,a,b})}}
+  for(let k=0;k+1<r.p.length;k++){const a=r.p[k],b=r.p[k+1],m=w/2+4;W.rh.add(Math.min(a.x,b.x)-m,Math.min(a.z,b.z)-m,Math.max(a.x,b.x)+m,Math.max(a.z,b.z)+m,{r,k,a,b})}}
  // buildings
  d=new DataView(blds);o=4;n=d.getUint32(0,true);W.blds=[];W.bh=new Hash(40);
  for(let i=0;i<n;i++){const np=d.getUint8(o),st=d.getUint8(o+1),h=d.getUint16(o+2,true)/10,nm=d.getUint16(o+4,true);o+=6;const p=[];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;

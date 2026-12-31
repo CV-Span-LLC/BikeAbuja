@@ -16,9 +16,9 @@ const cross=(a,b,c,d,p,q,r,s)=>{const o=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-ay)-(by
 const drop=(hash,list,v)=>{const i=list.indexOf(v);if(i>=0)list.splice(i,1);for(const a of hash.m.values()){const k=a.indexOf(v);if(k>=0)a.splice(k,1)}};
 const at=(r,s,lane)=>{let k=0;const P=r.p;while(k<P.length-2&&P[k+1].s<s)k++;const a=P[k],b=P[k+1],l=b.s-a.s||1,t=clamp((s-a.s)/l,0,1),dx=(b.x-a.x)/l,dz=(b.z-a.z)/l;return{x:a.x+(b.x-a.x)*t-dz*lane,z:a.z+(b.z-a.z)*t+dx*lane,dx,dz,o:a.o+(b.o-a.o)*t}};
 export const area=(x,z)=>{let a='',b=1e9;for(const q of W.areas){const d=Math.hypot(q.p[0]-x,q.p[1]-z);if(d<b){b=d;a=q.n}}return a};
-// every concrete or block-paved yard that is drawn, so the bike knows it is on paving there
-const slabs=new Map,SC=24;const laid=(o,u0,u1,v0,v1)=>{const q=[o.x,o.z,o.cx,o.cz,o.nx,o.nz,u0,u1,v0,v1],X=[],Z=[];for(const u of[u0,u1])for(const v of[v0,v1]){X.push(o.x+o.cx*u+o.nx*v);Z.push(o.z+o.cz*u+o.nz*v)}for(let i=Math.floor(Math.min(...X)/SC);i<=Math.floor(Math.max(...X)/SC);i++)for(let j=Math.floor(Math.min(...Z)/SC);j<=Math.floor(Math.max(...Z)/SC);j++){const k=i*8192+j;slabs.has(k)?slabs.get(k).push(q):slabs.set(k,[q])}};
-export const onSlab=(x,z)=>{for(const q of slabs.get(Math.floor(x/SC)*8192+Math.floor(z/SC))||[]){const a=x-q[0],b=z-q[1],u=a*q[2]+b*q[3],v=a*q[4]+b*q[5];if(u>q[6]&&u<q[7]&&v>q[8]&&v<q[9])return true}return false};
+// every concrete or block-paved yard that is drawn, so the bike knows it is on paving there, and how far above the ground it lies
+const slabs=new Map,SC=24;const laid=(o,u0,u1,v0,v1,up=.06,d=SD)=>{const q=[o.x,o.z,o.cx,o.cz,o.nx,o.nz,u0,u1,v0,v1,up,d],X=[],Z=[];for(const u of[u0,u1])for(const v of[v0,v1]){X.push(o.x+o.cx*u+o.nx*v);Z.push(o.z+o.cz*u+o.nz*v)}for(let i=Math.floor(Math.min(...X)/SC);i<=Math.floor(Math.max(...X)/SC);i++)for(let j=Math.floor(Math.min(...Z)/SC);j<=Math.floor(Math.max(...Z)/SC);j++){const k=i*8192+j;slabs.has(k)?slabs.get(k).push(q):slabs.set(k,[q])}};
+export const onSlab=(x,z)=>{let t=0;for(const q of slabs.get(Math.floor(x/SC)*8192+Math.floor(z/SC))||[]){const a=x-q[0],b=z-q[1],u=a*q[2]+b*q[3],v=a*q[4]+b*q[5];if(u>q[6]&&u<q[7]&&v>q[8]&&v<q[9])t=Math.max(t,v>q[11]?.085:q[10])}return t};
 export const verge=r=>r.c>=3?2.7:r.c==2?1.9:.6;
 // ---------- where things go: worked out before the city is built, so a plot can be cleared ----------
 const SW=14,SD=10;// half width and half depth of a fuel station
@@ -181,7 +181,7 @@ export function makePlaces(scene,phone,extra){const A=makeAtlas(phone),R=rng(313
  for(const s of eateries){s.y=height(s.x,s.z);s.posts=[];const k=kit(s.x,s.z),Y=(u,v)=>height(s.x+s.cx*u+s.nx*v,s.z+s.cz*u+s.nz*v)-s.y,at=(u,v)=>[s.x+s.cx*u+s.nx*v,s.z+s.cz*u+s.nz*v];k.g=frame(s,s.y);eatery(k,s,uv,Y,(x,y,z,r=.42)=>bush(k,x,y,z,r,null,R,16));for(const[u,v,r]of s.posts)addPost(...at(u,v),r,height(...at(u,v)),'thing');
   {const c=[[-9,-8.8],[9,-8.8],[9,1.2],[-9,1.2]].map(q=>at(...q)),xs=c.map(p=>p[0]),zs=c.map(p=>p[1]),b={p:c,h:4.6,st:9,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};b.x=(b.x0+b.x1)/2;b.z=(b.z0+b.z1)/2;W.bh.add(b.x0-1,b.z0-1,b.x1+1,b.z1+1,b)}
   const f=Math.atan2(s.nx,s.nz);stand(s,-1.6,2.6,f,'guard','eat');stand(s,2.4,3.4,f+Math.PI,'any',null)}
- const pad=(o,u0,u1,v0,v1,up=.06)=>{laid(o,u0,u1,v0,v1);const nu=Math.ceil((u1-u0)/1.5),nv=Math.ceil((v1-v0)/1.5),b0=P.length/3;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=u0+(u1-u0)*i/nu,v=v0+(v1-v0)*j/nv,x=o.x+o.cx*u+o.nx*v,z=o.z+o.cz*u+o.nz*v;P.push(x,height(x,z)+(v>o.d?.085:up),z)}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=b0+j*(nu+1)+i;I.push(a,a+nu+1,a+1,a+1,a+nu+1,a+nu+2)}};
+ const pad=(o,u0,u1,v0,v1,up=.06)=>{laid(o,u0,u1,v0,v1,up,o.d);const nu=Math.ceil((u1-u0)/1.5),nv=Math.ceil((v1-v0)/1.5),b0=P.length/3;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=u0+(u1-u0)*i/nu,v=v0+(v1-v0)*j/nv,x=o.x+o.cx*u+o.nx*v,z=o.z+o.cz*u+o.nz*v;P.push(x,height(x,z)+(v>o.d?.085:up),z)}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=b0+j*(nu+1)+i;I.push(a,a+nu+1,a+1,a+1,a+nu+1,a+nu+2)}};
  for(const s of eateries){const v=HD+verge(s.r)+.3;pad({...s,d:HD},-HW,HW,-HD,v)}
  extra?.build({scene,uv,solid,pad,R,phone,frame});
  {const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const m=new T.Mesh(g,pave);m.receiveShadow=true;scene.add(m)}

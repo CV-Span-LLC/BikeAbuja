@@ -1,4 +1,4 @@
-Vehicle models in this folder. All 32 are licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Vehicle models in this folder. All 36 are licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Changes: interiors removed, simplified, resized, repainted, number plates added; rear side windows added to the HiAce; new plain tyres on the Prado; headlamps and tail lamps added to the G-Class; the 2006 Corolla has a newly drawn skin, new wheels and a rounder body. The Hilux also carries the escort pick-up and the bullion van, the HiAce the ambulance, the motorcycle the despatch and police bikes. See tools/make_cars.py, tools/make_corolla03.py and tools/make_bikes.py.
 
 "2006 Toyota Camry 24 G Limited" by tonielpro520
@@ -66,6 +66,19 @@ Changes: interiors removed, simplified, resized, repainted, number plates added;
   https://sketchfab.com/3d-models/c8c2a4c00c464c99969b1fc7503b14d2
 "Tuk Tuk Rikshaw" by alnmathew
   https://sketchfab.com/3d-models/0bdfdf97a0f248008806840f7188367c
+
+The five bicycles (cycle-*.bin). Changes: moving parts separated, simplified, resized, new materials and paint, original names and stickers removed;
+the electric bike is mirrored and has a new screen and kickstand; the road bike has a smaller front hub. See tools/make_cycles.py.
+"Road Bike" by Tanya Andreeva (tanity)
+  https://sketchfab.com/3d-models/road-bike-cb03b0657fbc4693b59194124ba713db
+"PORTER EBIKE CONCEPT | LUMELECTRICS" by maxvontri
+  https://sketchfab.com/3d-models/porter-ebike-concept-lumelectrics-1dde6d4700b7483f8a347a27a5516ab5
+"Bicycle - Sketchfab Weekly - 09 Apr 23" by BrushDip
+  https://sketchfab.com/3d-models/bicycle-sketchfab-weekly-09-apr-23-21f21053bdd1495c96cfe23b5cd9a1c6
+"BMX" by stealth86
+  https://sketchfab.com/3d-models/bmx-c11f877c565e487b8213b4a49708f727
+"Fixed Gear Bike" by crazyshroomz
+  https://sketchfab.com/3d-models/fixed-gear-bike-8a1d2e6bfd704556b5be85ca9998997f
 
 PRIVATE USE ONLY FOR NOW: we could not confirm that every uploader made the model themselves (the Hilux, Land Cruiser,
 Range Rover and most of the cars from the Peugeot 406 down). Confirm this, or replace them, before the game is released to the public.
