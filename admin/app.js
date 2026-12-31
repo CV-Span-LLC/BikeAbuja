@@ -53,7 +53,7 @@ async function useLink(token) {
 const PAGES = {
   overview: ['Overview', 'home', analytics, 'How the game is doing.'], live: ['Live now', 'live', live, 'Who is in the game at this moment.'],
   audience: ['People', 'people', analytics, 'Who plays, from where, and whether they come back.'], behaviour: ['Journey', 'steps', analytics, 'What people do from opening the game to riding.'], sources: ['Sources', 'link', analytics, 'What brings people to the game.'],
-  places: ['Map and regions', 'pin', analytics, 'Where in Abuja people ride.'], bikes: ['Bikes', 'bike', analytics, 'What they ride and how fast.'], moments: ['Road moments', 'star', analytics, 'Hidden places, convoys, bumps and red lights.'], health: ['Performance', 'pulse', analytics, 'Loading, smoothness and errors.'],
+  places: ['Map and regions', 'pin', analytics, 'Where in Abuja people ride.'], bikes: ['Riders and bikes', 'bike', analytics, 'Who they ride as, what they ride and how fast.'], moments: ['Road moments', 'star', analytics, 'Hidden places, convoys, bumps and red lights.'], health: ['Performance', 'pulse', analytics, 'Loading, smoothness and errors.'],
   search: ['Google search', 'search', search, 'How the game appears on Google and in shared links.'], team: ['Team', 'team', team, 'People with access, and what each role can do.'], activity: ['Activity log', 'list', activity, 'Everything done in this hub.'], settings: ['Settings', 'gear', settings, 'Counting visits and keeping them.'],
   alerts: ['Notifications', 'bell', alerts, 'What happened, and what you want to hear about.'], profile: ['Your profile', 'team', profile, 'Your details, password and sign-in.']
 }

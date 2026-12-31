@@ -1,5 +1,5 @@
 // Every number in the portal. All of them start from the same list of visits: those that began in the chosen dates and match the filters.
-import { PLACES, BIKES, FEATURES, AREAS, MOMENTS, HIDDEN, HITS, VENUES } from './catalog.js'
+import { PLACES, BIKES, RIDERS, FEATURES, AREAS, MOMENTS, HIDDEN, HITS, VENUES } from './catalog.js'
 import { spots } from './collect.js'
 export const OFFSET = 3600e3 // days and hours are counted in Abuja time (UTC+1, no summer time)
 const DAY = 864e5
@@ -62,6 +62,8 @@ export function stats(db) {
       now: one(f, 'SELECT count(DISTINCT x||\',\'||z) cells FROM cells c JOIN s ON s.id=c.session')
     }),
     bikes: f => ({
+      riders: spent(f, 'riders').map(r => ({ ...r, name: RIDERS[r.name] })).sort((a, b) => b.sessions - a.sessions), ridden: one(f, 'SELECT count(DISTINCT r.session) n FROM riders r JOIN s ON s.id=r.session').n,
+      swapped: values(f, 'rider', RIDERS).filter(r => r.n),
       now: totals(f), bikes: spent(f, 'bikes').map(bikeName), started: all(f, 'SELECT r.bike name, count(*) rides FROM rides r JOIN s ON s.id=r.session GROUP BY r.bike ORDER BY rides DESC').map(bikeName),
       changed: all(f, "SELECT e.value name, sum(e.n) n, count(DISTINCT s.visitor) visitors FROM events e JOIN s ON s.id=e.session WHERE e.name='bike' GROUP BY e.value ORDER BY n DESC").map(bikeName),
       assist: all(f, "SELECT e.value name, sum(e.n) n FROM events e JOIN s ON s.id=e.session WHERE e.name='assist' GROUP BY e.value ORDER BY n DESC"),

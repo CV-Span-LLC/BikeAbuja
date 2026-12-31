@@ -2,7 +2,7 @@
 // `max` is the highest level that makes sense for an area; `set` says what "change" means there.
 export const AREAS = [
   { key: 'overview', name: 'Overview', group: 'Figures', max: 1 }, { key: 'live', name: 'Live now', group: 'Figures', max: 1 }, { key: 'audience', name: 'People', group: 'Figures', max: 1 }, { key: 'places', name: 'Map and regions', group: 'Figures', max: 1 },
-  { key: 'bikes', name: 'Bikes', group: 'Figures', max: 1 }, { key: 'behaviour', name: 'Journey and moments', group: 'Figures', max: 1 }, { key: 'sources', name: 'Sources', group: 'Figures', max: 1 }, { key: 'health', name: 'Performance', group: 'Figures', max: 1 },
+  { key: 'bikes', name: 'Riders and bikes', group: 'Figures', max: 1 }, { key: 'behaviour', name: 'Journey and moments', group: 'Figures', max: 1 }, { key: 'sources', name: 'Sources', group: 'Figures', max: 1 }, { key: 'health', name: 'Performance', group: 'Figures', max: 1 },
   { key: 'export', name: 'Download visits', group: 'Figures', max: 1 },
   { key: 'search', name: 'Google search', group: 'Hub', max: 2, set: 'Change the title, words, pictures and whether Google lists the game' },
   { key: 'team', name: 'Team', group: 'Hub', max: 2, set: 'Invite and manage people who have no more access than they do' },

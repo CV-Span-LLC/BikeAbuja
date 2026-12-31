@@ -22,15 +22,15 @@ export function startSound(){if(c){c.resume();if(!vox)reactions();return}try{c=n
 const db=x=>10**(x/20),ease=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 // v speed, near = distance to the closest car, motor = speed while the motor helps, pedal 0-1 how hard the rider pushes, rev = crank turns a second,
 // free = coasting, wheel = wheel turns a second, earth 0-1 = on bare ground, gone = in the air, brake 0-1.
-// Everything a bike makes is quiet: the tyre leads, the air is only a breath under it (louder wind was tiring), the chain is
-// barely there, the hub is a light whirr.
+// Everything a bike makes is quiet. A fast tyre on tar hisses like wind, so it stays low and dark, with hardly any air under it
+// (louder was tiring, twice). The chain is barely there, the hub is a light whirr.
 export function sound(dt,{v=0,near=1e9,night=0,motor=0,pedal=0,rev=0,free=false,wheel=0,earth=0,gone=false,brake=0,skid=0}={}){if(!c||!g.car)return;const t=c.currentTime,s=(p,x,k=.12)=>p.setTargetAtTime(x,t,k),u=Math.min(1,v/11),on=v>.25&&!gone?ease(v,0,2):0;
- const roll=db(-25+11*u**.7)*on;s(g.tar.v.gain,roll*(1-earth),.07);s(g.dirt.v.gain,roll*earth*1.35,.07);s(g.tar.s.playbackRate,.62+.5*u,.1);s(g.dirt.s.playbackRate,.6+.5*u,.1);
- g.gust=(g.gust||0)+dt*(.5+.06*v);const G=1+.08*Math.sin(g.gust*1.7)+.06*Math.sin(g.gust*3.1+1.3),air=v>3?db(Math.min(-24,-46+20*Math.log10(1+v*.9)))*ease(v,3,6)*G:0;for(const e of g.ears){const w=1+.12*Math.sin(g.gust*.9+e.q*2);s(e.v.gain,air*w,.18);s(e.f.frequency,220+38*v*G,.18)}
+ const w=u**.7;s(g.tar.v.gain,db(-28+6*w)*on*(1-earth),.07);s(g.dirt.v.gain,db(-25+8*w)*on*earth*1.35,.07);s(g.tar.s.playbackRate,.55+.25*u,.1);s(g.dirt.s.playbackRate,.6+.5*u,.1);
+ g.gust=(g.gust||0)+dt*(.5+.06*v);const G=1+.08*Math.sin(g.gust*1.7)+.06*Math.sin(g.gust*3.1+1.3),air=v>3?db(Math.min(-36,-57+20*Math.log10(1+v*.9)))*ease(v,3,6)*G:0;for(const e of g.ears){const w=1+.12*Math.sin(g.gust*.9+e.q*2);s(e.v.gain,air*w,.18);s(e.f.frequency,200+20*v*G,.18)}
  s(g.car.v.gain,Math.max(0,1-near/45)**2*.07);s(g.city.v.gain,.012);/* the town itself is in street.js */
  {const f=62+34*motor,q=g.motor;if(motor){s(q.a.frequency,f,.05);s(q.o.frequency,f*2,.05);s(q.f.frequency,f*2.2,.05)}s(q.v.gain,motor>.6?.011+.008*u:0,motor?.25:.12)}
- if(g.chain){s(g.chain.v.gain,db(-22+6*Math.min(1,rev/1.5))*pedal*ease(rev,.15,.7),.10);s(g.chain.s.playbackRate,Math.max(.4,Math.min(1.5,.45+rev*.5)),.1)}
- {const pace=free&&v>.35?wheel*21:0,A=g.hub.at,a=db(-15+5*(1-u));s(g.hub.lp.frequency,3600+1800*u,.2);A.forEach((q,i)=>{const o=pace?Math.log(pace/q.p)/Math.log(2.33):9,w=i==0&&o<0||i==3&&o>0?1:Math.max(0,1-Math.abs(o));s(q.v.gain,pace?a*Math.sqrt(w):0,pace?.07:.035);if(pace)s(q.s.playbackRate,Math.max(.35,Math.min(1.9,pace/q.p)),.05)})}
+ if(g.chain){s(g.chain.v.gain,db(-26+6*Math.min(1,rev/1.5))*pedal*ease(rev,.15,.7),.10);s(g.chain.s.playbackRate,Math.max(.4,Math.min(1.5,.45+rev*.5)),.1)}
+ {const pace=free&&v>.35?wheel*21:0,A=g.hub.at,a=db(-19+6*(1-u));s(g.hub.lp.frequency,3600+1800*u,.2);A.forEach((q,i)=>{const o=pace?Math.log(pace/q.p)/Math.log(2.33):9,w=i==0&&o<0||i==3&&o>0?1:Math.max(0,1-Math.abs(o));s(q.v.gain,pace?a*Math.sqrt(w):0,pace?.07:.035);if(pace)s(q.s.playbackRate,Math.max(.35,Math.min(1.9,pace/q.p)),.05)})}
  s(g.pads.v.gain,brake*Math.min(1,v/5)*.05,.06);s(g.pads.k.frequency,1500+v*90,.1);s(g.pads2.v.gain,Math.max(brake*Math.min(1,v/4)*.16,skid*Math.min(1,v/4)*.24),.05);s(g.pads2.k.frequency,640+skid*260,.08);}
 function pawl(at,a,rate=1){const s=c.createBufferSource(),k=c.createGain();s.buffer=g.pawl[Math.random()*4|0];s.playbackRate.value=rate;k.gain.value=a;s.connect(k).connect(g.m);s.start(Math.max(at,c.currentTime))}
 function hiss(at,len,f,a,q=1){const s=c.createBufferSource(),k=c.createGain(),b=c.createBiquadFilter(),t=c.currentTime+at;s.buffer=g.noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;k.gain.setValueAtTime(.0001,t);k.gain.linearRampToValueAtTime(a,t+len*.25);k.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b).connect(k).connect(g.m);s.start(t,Math.random()*2,len+.05)}

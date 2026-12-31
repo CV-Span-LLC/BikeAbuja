@@ -120,6 +120,7 @@ const privacy = ({ google = false, other = false, months = 13 } = {}) => ({
     ['What we count', p('When counting is on, the game sends our server a small report about every 20 seconds. It holds:') + list([
       'a random number made up by your browser, so that two visits from the same browser are not counted as two people',
       'the places, areas and streets you ride in the game, how far and for how long',
+      'which rider you pick in the game, the girl or the boy, without asking or guessing anything about you',
       'which bike you ride and which buttons and settings you use',
       'what happens on the ride, such as finding a hidden place, bumping into something or crossing on red',
       'your kind of device, system, browser, screen size and language',

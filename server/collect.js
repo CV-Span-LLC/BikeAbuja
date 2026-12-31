@@ -1,6 +1,6 @@
 // Takes the small anonymous reports the game sends every 20 seconds and adds them to the visit they belong to.
 // No name, email or IP address is stored. The country comes from the hosting company's header if there is one, else from the device's time zone.
-import { PLACES, BIKES, FEATURES, TIMES, AREAS, BOX, HIDDEN, HITS, VENUES, street } from './catalog.js'
+import { PLACES, BIKES, RIDERS, FEATURES, TIMES, AREAS, BOX, HIDDEN, HITS, VENUES, street } from './catalog.js'
 
 const zones = new Map()
 for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++) {
@@ -25,7 +25,7 @@ const ID = /^[a-z0-9]{16,40}$/, GEO = {
 }
 const plain = v => { if (!v) return null; try { return text(decodeURIComponent(v), 60) } catch { return text(v, 60) } }
 
-const VALUES = { found: HIDDEN, hit: HITS, visit: VENUES }
+const VALUES = { rider: RIDERS, found: HIDDEN, hit: HITS, visit: VENUES }
 // where in the game's Abuja each rider was last seen, for the live map. Kept in memory only, never stored
 export const spots = new Map()
 
@@ -59,6 +59,7 @@ export function collect(db, m, headers, geo, now = Date.now()) {
     add('areas', m.areas, k => AREAS.includes(k) && k)
     add('streets', m.streets, street)
     add('bikes', m.bikes, k => BIKES[k] && k)
+    add('riders', m.riders, k => Object.hasOwn(RIDERS, k) && k)
     for (const [k, v] of entries(m.bikes, 8)) if (BIKES[k] && Array.isArray(v)) db.run('UPDATE bikes SET top=max(top,?) WHERE session=? AND name=?', num(v[2], 25), m.s, k)
     for (const [k, v] of entries(m.cells, 120)) {
       const c = /^(-?\d{1,3}),(-?\d{1,3})$/.exec(k); if (!c || !cap(v)) continue

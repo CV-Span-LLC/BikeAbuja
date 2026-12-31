@@ -163,9 +163,9 @@ test('guessing passwords is stopped', async () => {
   assert.equal((await e('login', 'POST', { email: 'ada@demo.test', password: A })).status, 429)
 })
 test('visits are counted, junk is not', async () => {
-  assert.equal((await report({ ...base, ready: true, load: 6200, a: 20, rs: 15, rd: 90, area: 'Maitama', bike: 'bmx', areas: { Maitama: [15, 90], Atlantis: [15, 90], __proto__: [1, 1] }, streets: { 'Shehu Shagari Way': [10, 60], '<b>x</b>': [10, 60] }, bikes: { bmx: [15, 90, 8], tank: [9, 9, 9] }, cells: { '1,-30': 15, '900,900': 15 }, rides: [{ place: 'hilton', bike: 'bmx' }, { place: 'moon', bike: 'bmx' }], events: { bell: 3, 'time:Night': 1, 'time:<x>': 1, constructor: 5, hack: 5 }, errors: [{ m: 'Oops <script>', at: 'index.js' }] })).status, 204)
+  assert.equal((await report({ ...base, ready: true, load: 6200, a: 20, rs: 15, rd: 90, area: 'Maitama', bike: 'bmx', areas: { Maitama: [15, 90], Atlantis: [15, 90], __proto__: [1, 1] }, streets: { 'Shehu Shagari Way': [10, 60], '<b>x</b>': [10, 60] }, bikes: { bmx: [15, 90, 8], tank: [9, 9, 9] }, riders: { girl: [15, 90], robot: [9, 9], constructor: [9, 9] }, cells: { '1,-30': 15, '900,900': 15 }, rides: [{ place: 'hilton', bike: 'bmx' }, { place: 'moon', bike: 'bmx' }], events: { bell: 3, 'rider:boy': 1, 'rider:robot': 1, 'time:Night': 1, 'time:<x>': 1, constructor: 5, hack: 5 }, errors: [{ m: 'Oops <script>', at: 'index.js' }] })).status, 204)
   const s = srv.db.get('SELECT * FROM sessions'); assert.deepEqual([s.country, s.device, s.os, s.browser, s.active, s.rides, s.ref, s.ready], ['NG', 'Phone', 'Android', 'Chrome', 20, 1, 'x.com', 1])
-  assert.deepEqual([count('areas'), count('streets'), count('bikes'), count('cells'), count('events'), count('errors')], [1, 1, 1, 1, 2, 1])
+  assert.deepEqual([count('areas'), count('streets'), count('bikes'), count('riders'), count('cells'), count('events'), count('errors')], [1, 1, 1, 1, 1, 3, 1])
   await report({ ...base, a: 20 }); assert.equal(srv.db.get('SELECT active FROM sessions').active, 20, 'the same report twice counts once')
   await report({ ...base, q: 2, a: 99999, rs: 99999, rd: 9e9 }); const t = srv.db.get('SELECT * FROM sessions'); assert.ok(t.active <= 36 && t.dist <= 90 + 16 * 22, 'time cannot be made up')
   await report({ ...base, v: 'c'.repeat(24), q: 3, a: 5 }); assert.equal(srv.db.get('SELECT seq FROM sessions').seq, 2, 'nobody can add to another person’s visit')
@@ -173,6 +173,7 @@ test('visits are counted, junk is not', async () => {
   for (const m of ['nonsense', '[]', 'null', '{"v":1}']) assert.ok((await report(m)).status < 500); assert.equal((await report('x'.repeat(40000)).catch(() => ({ status: 413 }))).status, 413)
   await report({ ...base, s: 'd'.repeat(24), a: 10 }); assert.equal(srv.db.get('SELECT again FROM sessions WHERE id=?', 'd'.repeat(24)).again, 1)
   const o = (await owner('stats/overview')).d; assert.deepEqual([o.now.visitors, o.now.sessions, o.now.rides, o.areas[0].name, o.bikes[0].name], [1, 2, 1, 'Maitama', 'Garki 20 (BMX)'])
+  const w = (await owner('stats/bikes')).d; assert.deepEqual([w.riders.map(r => [r.name, r.sessions]), w.ridden, w.swapped.map(r => [r.name, r.n])], [[['Girl', 1]], 1, [['Boy', 1]]])
   assert.equal((await owner('stats/overview?country=GH')).d.now.sessions, 0); assert.equal((await owner('live')).d.on, 2)
   assert.equal(JSON.stringify(srv.db.all('SELECT * FROM sessions')).includes('127.0.0.1'), false, 'no player address is stored')
 })
@@ -180,7 +181,7 @@ test('counting can be switched off, and data erased', async () => {
   await owner('settings', 'PATCH', { collect: false }); await report({ ...base, s: 'e'.repeat(24) }); assert.equal(count('sessions'), 2); await owner('settings', 'PATCH', { collect: true })
   await report({ ...base, v: '9'.repeat(24), s: '8'.repeat(24), i: { ...base.i, source: '=HYPERLINK("http://x")' } }); assert.doesNotMatch((await owner('export')).d, /(^|,|\n)"?[=+@]/, 'a download cannot carry spreadsheet formulas'); srv.db.run('DELETE FROM sessions WHERE id=?', '8'.repeat(24))
   const c = await owner('export'); assert.match(c.head.get('content-type'), /csv/); assert.equal(c.d.trim().split('\r\n').length, 3)
-  srv.db.run('UPDATE sessions SET started=started-200*86400000 WHERE id=?', S1); await owner('settings', 'PATCH', { keep_days: 90 }); assert.equal(count('sessions'), 1); assert.equal(count('rides'), 0)
+  srv.db.run('UPDATE sessions SET started=started-200*86400000 WHERE id=?', S1); await owner('settings', 'PATCH', { keep_days: 90 }); assert.equal(count('sessions'), 1); assert.equal(count('rides') + count('riders'), 0)
   assert.equal((await owner('settings/erase', 'POST', { password: 'wrong' })).status, 403); assert.equal((await owner('settings/erase', 'POST', { password: A })).status, 200); assert.equal(count('sessions') + count('visitors'), 0); assert.ok(count('admins') === 3)
 })
 test('a locked-out owner can be rescued from the server', async () => {

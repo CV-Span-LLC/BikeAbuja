@@ -9,8 +9,9 @@ export const PLACES = {
   map: 'A street picked on the map', hidden: 'Started near a hidden place'
 }
 export const BIKES = { road: 'Zuma R1 (road)', electric: 'Jabi E (electric)', cruiser: 'Maitama X (electric)', bmx: 'Garki 20 (BMX)', track: 'Aso Pista (fixed gear)' }
+export const RIDERS = { girl: 'Girl', boy: 'Boy' }
 export const FEATURES = {
-  garage: 'Opened the bike garage', bike: 'Changed bike', paint: 'Changed bike colour', outside: 'Used the outside view', auto: 'Used Follow the road', bell: 'Rang the bell',
+  garage: 'Opened the bike garage', bike: 'Changed bike', paint: 'Changed bike colour', rider: 'Changed rider', outside: 'Used the outside view', auto: 'Used Follow the road', bell: 'Rang the bell',
   assist: 'Changed motor assist', hop: 'Hopped', map: 'Opened the city map', time: 'Changed the time of day', day: 'Changed the day', pause: 'Paused', menu: 'Opened the menu',
   mute: 'Turned sound off', convoy: 'Met a VIP convoy', ambulance: 'Met an ambulance', bullion: 'Met a bullion van', fire: 'Met a fire engine', police: 'Met a police road check', patrol: 'Met a police patrol', gfx: 'Graphics chip gave up', light: 'Switched to light graphics',
   photo: 'Opened photo mode', shot: 'Saved a photo', wheelie: 'Did a wheelie', stoppie: 'Lifted the back wheel', skid: 'Skidded', nohands: 'Rode with no hands', bare: 'Hid the screen buttons', road: 'Went back to the road',

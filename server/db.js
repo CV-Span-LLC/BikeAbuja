@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS rides(session TEXT NOT NULL, n INTEGER NOT NULL, star
 CREATE TABLE IF NOT EXISTS areas(session TEXT NOT NULL, name TEXT NOT NULL, secs REAL NOT NULL, dist REAL NOT NULL, PRIMARY KEY(session, name));
 CREATE TABLE IF NOT EXISTS streets(session TEXT NOT NULL, name TEXT NOT NULL, secs REAL NOT NULL, dist REAL NOT NULL, PRIMARY KEY(session, name));
 CREATE TABLE IF NOT EXISTS bikes(session TEXT NOT NULL, name TEXT NOT NULL, secs REAL NOT NULL, dist REAL NOT NULL, top REAL NOT NULL DEFAULT 0, PRIMARY KEY(session, name));
+CREATE TABLE IF NOT EXISTS riders(session TEXT NOT NULL, name TEXT NOT NULL, secs REAL NOT NULL, dist REAL NOT NULL, PRIMARY KEY(session, name));
 CREATE TABLE IF NOT EXISTS cells(session TEXT NOT NULL, x INTEGER NOT NULL, z INTEGER NOT NULL, secs REAL NOT NULL, PRIMARY KEY(session, x, z));
 CREATE TABLE IF NOT EXISTS events(session TEXT NOT NULL, name TEXT NOT NULL, value TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(session, name, value));
 CREATE TABLE IF NOT EXISTS errors(session TEXT NOT NULL, message TEXT NOT NULL, place TEXT NOT NULL, n INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY(session, message, place));
@@ -38,7 +39,7 @@ CREATE TABLE IF NOT EXISTS photos(admin INTEGER PRIMARY KEY REFERENCES admins(id
 CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, at INTEGER NOT NULL, kind TEXT NOT NULL, area TEXT NOT NULL, level TEXT NOT NULL, title TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', page TEXT, who TEXT);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `
-export const USAGE = ['visitors', 'sessions', 'rides', 'areas', 'streets', 'bikes', 'cells', 'events', 'errors']
+export const USAGE = ['visitors', 'sessions', 'rides', 'areas', 'streets', 'bikes', 'riders', 'cells', 'events', 'errors']
 const DEFAULTS = { collect: '1', keep_days: '395', seo_open: '1' }
 
 export function openDb(file) {
