@@ -16,9 +16,17 @@ const owner = browser(), admin = browser(), viewer = browser()
 const count = t => srv.db.get(`SELECT count(*) n FROM ${t}`).n
 
 test('names in the game and the portal match', () => {
-  const src = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), start = /const START=(\[\[.*?\]\]);/s.exec(src)[1].replaceAll("'", '"')
+  const src = readFileSync(new URL('../src/starts.js', import.meta.url), 'utf8'), start = /const START=(\[\[.*?\]\]);/s.exec(src)[1].replaceAll("'", '"')
   for (const [k, n] of JSON.parse(start)) assert.equal(PLACES[k], n)
   const cy = readFileSync(new URL('../src/cycles.js', import.meta.url), 'utf8'); for (const k in BIKES) assert.match(cy, new RegExp(k + ":\\{name:'" + BIKES[k].split(' (')[0]))
+})
+test('files that never change may be kept, everything else is asked for again', async () => {
+  const get = (p, h = {}) => fetch(srv.at + p, { headers: h }), how = r => r.headers.get('cache-control')
+  const page = await get('/', { accept: 'text/html' }); assert.equal(how(page), 'no-cache')
+  const code = /assets\/[\w-]+\.js/.exec(await page.text())[0]; assert.match(how(await get('/' + code)), /immutable/)
+  const plain = await get('/data/city.json'), mark = plain.headers.get('etag').slice(1, 11); assert.equal(how(plain), 'no-cache')
+  assert.match(how(await get('/data/city.json?v=' + mark)), /immutable/); assert.equal(how(await get('/data/city.json?v=0123456789')), 'no-cache')
+  const keep = await get('/keep.js'); assert.equal(keep.status, 200); assert.equal(how(keep), 'no-cache'); assert.match(keep.headers.get('content-type'), /javascript/)
 })
 test('setup needs the code, then closes', async () => {
   const me = { name: 'Ada', email: 'ada@demo.test', password: A }
@@ -132,7 +140,7 @@ test('credits, about and the legal pages are complete, and written without dashe
   const get = async p => { const r = await fetch(srv.at + p); assert.equal(r.status, 200, p); return r.text() }, map = await get('/sitemap.xml')
   for (const f of LEGAL) { const x = f({ google: true, other: true }), t = await get(x.path); assert.match(map, new RegExp(x.path)); for (const [h, words] of x.sections) assert.ok(t.includes(`<h2>${h}</h2><div>`), h); assert.ok(!/[\u2013\u2014]| - |undefined|href=""/.test(x.name + x.desc + x.intro + x.sections.flat().join(' ')), x.path) }
   const credits = await get('/credits/'), models = readFileSync(new URL('../public/cars/LICENSE.txt', import.meta.url), 'utf8').match(/https:\/\/sketchfab\S+/g)
-  assert.equal(models.length, 37); for (const m of models) assert.ok(credits.includes(m), m)
+  assert.equal(models.length, 38); for (const m of models) assert.ok(credits.includes(m), m)
   const how = await get('/how-to-play/'); for (const [, what] of KEYS) assert.ok(how.includes(what), what)
   const game = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'); for (const [, n] of game.matchAll(/count\.event\('([a-z]+)'/g)) assert.ok(FEATURES[n], n)
   await owner('settings', 'PATCH', { keep_days: 180 }); assert.match(await get('/privacy/'), /after 6 months/); await owner('settings', 'PATCH', { keep_days: 395 }); assert.match(await get('/privacy/'), /after 13 months/)
@@ -254,7 +262,7 @@ test('weak devices are recognised, good ones are left alone', async () => {
 })
 test('search engines: pages, links, pictures and structured details', { skip: !existsSync(new URL('../dist/index.html', import.meta.url)) && 'build the game first' }, async () => {
   const page = async (p, head = { accept: 'text/html' }) => { const r = await fetch(srv.at + p, { headers: head, redirect: 'manual' }); return { code: r.status, to: r.headers.get('location'), robots: r.headers.get('x-robots-tag'), type: r.headers.get('content-type'), t: await r.text() } }
-  const map = await page('/sitemap.xml'), locs = [...map.t.matchAll(/<loc>https:\/\/bikeabuja\.com([^<]*)<\/loc>/g)].map(m => m[1]); assert.match(map.type, /xml/); assert.equal(locs.length, 28); assert.equal(new Set(locs).size, 28)
+  const map = await page('/sitemap.xml'), locs = [...map.t.matchAll(/<loc>https:\/\/bikeabuja\.com([^<]*)<\/loc>/g)].map(m => m[1]); assert.match(map.type, /xml/); assert.equal(locs.length, 30); assert.equal(new Set(locs).size, 30)
   const names = new Set, words = new Set, links = new Set, pics = new Set([...map.t.matchAll(/<image:loc>https:\/\/bikeabuja\.com([^<]*)/g)].map(m => m[1]))
   for (const p of locs) {
     const { code, t, robots } = await page(p); assert.equal(code, 200, p); assert.equal(robots, null)

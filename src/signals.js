@@ -11,7 +11,8 @@ const at=(r,s)=>{let k=0;const p=r.p;while(k<p.length-2&&p[k+1].s<s)k++;const a=
 const CYC=40;
 // 0 green, 1 amber, 2 red
 export function light(a){const j=a.j,u=(U.time.value+j.off)%CYC,g=j.two?16:25,s=a.ph?20:0,v=(u-s+CYC)%CYC;return v<g?0:v<g+3?1:2}
-export async function loadSignals(){return(await fetch('./data/signals.json',{cache:'no-cache'})).json()}
+import{json}from'./file.js';
+export async function loadSignals(){return json('./data/signals.json')}
 export function makeSignals(scene,data){
  const pts=data.signals.map(p=>[...p]);
  for(const k of EXTRA){const c=PLACES[k];if(!c||pts.some(p=>Math.hypot(p[0]-c[0],p[1]-c[1])<230))continue;const deg=new Map;for(const r of W.roads)if(r.c>=2)for(const p of r.p)if(p.j&&p.o<.3&&Math.hypot(p.x-c[0],p.z-c[1])<330){const q=Math.round(p.x)+','+Math.round(p.z),e=deg.get(q)||{p,n:0};e.n+=(p===r.p[0]||p===r.p.at(-1)?1:2)*r.c;deg.set(q,e)}const b=[...deg.values()].sort((a,b)=>b.n-Math.hypot(b.p.x-c[0],b.p.z-c[1])*.02-(a.n-Math.hypot(a.p.x-c[0],a.p.z-c[1])*.02))[0];if(b){pts.push([b.p.x,b.p.z]);}}

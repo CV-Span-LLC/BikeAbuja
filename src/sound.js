@@ -1,4 +1,5 @@
 // Synthesised soundscape: air, tyres, chain, gears, brakes, traffic, bell.
+import{at as file,listed}from'./file.js';
 let c,g={},muted=false;
 export function startSound(){if(c){c.resume();if(!vox)reactions();return}try{c=new AudioContext}catch{return}const m=g.m=c.createGain();m.gain.value=muted?0:.8;m.connect(c.destination);const sr=c.sampleRate,R=Math.random;
  const b=c.createBuffer(1,sr*3,sr),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(R()*2-1)*.03;d[i]=l*6}
@@ -17,7 +18,7 @@ export function startSound(){if(c){c.resume();if(!vox)reactions();return}try{c=n
  // The freewheel and the chain, from twelve single clicks of a real hub (tools/cut_freewheel.py). At riding speed the clicks run into one another,
  // so they are laid into loops at four paces beforehand, never evenly, and the two nearest to the wheel's pace are mixed.
  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=.2;lp.connect(m);g.hub={lp,at:[]};
- fetch(import.meta.env.BASE_URL+'sounds/freewheel.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>c.decodeAudioData(a)).then(B=>{const x=B.getChannelData(0),K=12,N=Math.floor(x.length/K),lay=(pace,len,rms,soft)=>{const T=Math.round(pace*len),L=Math.round(sr*T/pace),o=c.createBuffer(1,L,sr),y=o.getChannelData(0);for(let t=0;t<T;t++){const at=Math.round((t+(R()-.5)*.12)/pace*sr),q=(R()*K|0)*N,k=.7+R()*.4;let f=0;for(let i=0;i<N;i++){f+=soft*(x[q+i]-f);y[(at+i+L)%L]+=f*k}}let e=0;for(const v of y)e+=v*v;const k=rms/Math.sqrt(e/L);for(let i=0;i<L;i++)y[i]=Math.max(-.95,Math.min(.95,y[i]*k));return o};
+ fetch(file(import.meta.env.BASE_URL+'sounds/freewheel.wav')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>c.decodeAudioData(a)).then(B=>{const x=B.getChannelData(0),K=12,N=Math.floor(x.length/K),lay=(pace,len,rms,soft)=>{const T=Math.round(pace*len),L=Math.round(sr*T/pace),o=c.createBuffer(1,L,sr),y=o.getChannelData(0);for(let t=0;t<T;t++){const at=Math.round((t+(R()-.5)*.12)/pace*sr),q=(R()*K|0)*N,k=.7+R()*.4;let f=0;for(let i=0;i<N;i++){f+=soft*(x[q+i]-f);y[(at+i+L)%L]+=f*k}}let e=0;for(const v of y)e+=v*v;const k=rms/Math.sqrt(e/L);for(let i=0;i<L;i++)y[i]=Math.max(-.95,Math.min(.95,y[i]*k));return o};
   g.hub.at=[9,21,50,115].map(p=>({p,...loop(lay(p,2.4,.06,1),lp)}));const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1500;f.connect(m);g.chain=loop(lay(64,3,.06,.22),f)}).catch(()=>{})}
 const db=x=>10**(x/20),ease=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 // v speed, near = distance to the closest car, motor = speed while the motor helps, pedal 0-1 how hard the rider pushes, rev = crank turns a second,
@@ -54,7 +55,7 @@ export function bell(){if(!c||!g.m)return;for(const at of[0,.13])for(const[f,a,l
 //  vip: a police wail and a yelp with the air horn cutting in. bullion: piercer, yelp and short angry blasts. ambulance: two-tone, then a yelp.
 //  fire: a deep rising howl with the engine's own horn over it. An escort also leans on the air horn when it comes up to the rider or is held up.
 let clip=null,clipS=0,S=null;
-async function loadSirens(){clipS=1;try{const u=import.meta.env.BASE_URL+'sounds/sirens',[J,a]=await Promise.all([fetch(u+'.json').then(r=>r.ok?r.json():Promise.reject(r.status)),fetch(u+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))]),b=await c.decodeAudioData(a),x=b.getChannelData(0),o={};for(const[n,[at,len]]of Object.entries(J)){const N=Math.round(len*b.sampleRate),y=c.createBuffer(1,N,b.sampleRate),q=Math.round(at*b.sampleRate);y.getChannelData(0).set(x.subarray(q,q+N));o[n]=y}clip=o;clipS=2}catch(e){clipS=3;console.warn('no sirens',e)}}
+async function loadSirens(){clipS=1;try{const u=import.meta.env.BASE_URL+'sounds/sirens',[J,a]=await Promise.all([fetch(file(u+'.json')).then(r=>r.ok?r.json():Promise.reject(r.status)),fetch(file(u+'.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))]),b=await c.decodeAudioData(a),x=b.getChannelData(0),o={};for(const[n,[at,len]]of Object.entries(J)){const N=Math.round(len*b.sampleRate),y=c.createBuffer(1,N,b.sampleRate),q=Math.round(at*b.sampleRate);y.getChannelData(0).set(x.subarray(q,q+N));o[n]=y}clip=o;clipS=2}catch(e){clipS=3;console.warn('no sirens',e)}}
 const ESCORT=k=>k=='vip'||k=='bullion';
 export function siren(kind,d,pan=0,close=0){if(!c||!g.m)return;const t=c.currentTime,on=d<300;if(!on){if(S){S.v.gain.setTargetAtTime(0,t,.15);S.s.stop(t+1);S=null}return}if(!clipS)loadSirens();if(!clip)return;
  if(S&&S.kind!=kind){S.v.gain.setTargetAtTime(0,t,.1);S.s.stop(t+.8);S=null}
@@ -107,13 +108,13 @@ export function cheer(p,P){if(!c||!g.m)return;const a=1/(1+(far_(p,P)/14)**1.6);
 // A person keeps one voice, a little higher or lower than the next person who has the same one.
 let vox=null,now=null,rea=null,cop=null;const heard_=new Map;
 // until those voices are there: the lines for near misses, knocks and rows, spoken by tools/make_reactions.py
-async function reactions(){if(rea||!c)return;rea={};try{const u=import.meta.env.BASE_URL+'sounds/react.',[at,b]=await Promise.all([fetch(u+'json').then(r=>r.json()),fetch(u+'mp3').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b))]);rea={at,b}}catch{}}
+async function reactions(){if(rea||!c)return;rea={};try{const u=import.meta.env.BASE_URL+'sounds/react.',[at,b]=await Promise.all([fetch(file(u+'json')).then(r=>r.json()),fetch(file(u+'mp3')).then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b))]);rea={at,b}}catch{}}
 function react(text,woman,id){const R=cop?.at?.[text]?cop:rea,L=R?.at?.[text];if(!L)return 0;const[at,len]=L[Math.min(L.length-1,text=='*gasp'?Math.random()*L.length|0:+woman)],s=c.createBufferSource(),v=c.createGain(),p=c.createStereoPanner(),r=.94+(id*7%13)/100,me=now={v,p,s,off:false};s.buffer=R.b;s.playbackRate.value=r;v.gain.value=0;s.connect(v).connect(p).connect(g.m);s.start(0,at,len);s.onended=()=>{p.disconnect();if(now==me)now=null};return len/r}
 // what the officers say, fetched when the first of them is on the way
-export async function policeVoices(){if(cop||!c)return;cop={};try{const u=import.meta.env.BASE_URL+'sounds/police.',[at,b]=await Promise.all([fetch(u+'json').then(r=>r.json()),fetch(u+'mp3').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b))]);cop={at,b}}catch{}}
+export async function policeVoices(){if(cop||!c)return;cop={};try{const u=import.meta.env.BASE_URL+'sounds/police.',[at,b]=await Promise.all([fetch(file(u+'json')).then(r=>r.json()),fetch(file(u+'mp3')).then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b))]);cop={at,b}}catch{}}
 // a short breath in, from someone who is startled
 export function gasp(d,side){if(!c||!g.m||muted||c.state!='running'||now||!rea?.at)return;react('*gasp',false,0);voiceAt(d,side)}
-export async function loadVoices(){try{const r=await fetch(import.meta.env.BASE_URL+'voices/voices.bin');if(!r.ok)return;const b=await r.arrayBuffer(),v=new DataView(b);if(b.byteLength<8||v.getUint32(0)!=0x564f5831)return;const n=v.getUint32(4,true);vox={...JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),b,o:8+n}}catch{}}
+export async function loadVoices(){if(!listed('voices/voices.bin'))return;try{const r=await fetch(file(import.meta.env.BASE_URL+'voices/voices.bin'));if(!r.ok)return;const b=await r.arrayBuffer(),v=new DataView(b);if(b.byteLength<8||v.getUint32(0)!=0x564f5831)return;const n=v.getUint32(4,true);vox={...JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),b,o:8+n}}catch{}}
 export function hushVoice(){if(!now||!c)return;const n=now;now=null;n.v.gain.setTargetAtTime(0,c.currentTime,.04);try{n.s?.stop(c.currentTime+.25)}catch{}n.off=true}
 export function utter(text,woman,id){hushVoice();if(!c||!g.m||muted||c.state!='running')return 0;if(!vox||cop?.at?.[text])return react(text,woman,id);const L=vox.voices.map((q,i)=>i).filter(i=>vox.voices[i].woman==woman&&vox.clips[i+'|'+text]);if(!L.length)return 0;
  const key=L[id%L.length]+'|'+text,[at,len,secs]=vox.clips[key],rate=.95+(id*7%11)/100,v=c.createGain(),p=c.createStereoPanner(),me=now={v,p,s:null,off:false};v.gain.value=0;v.connect(p).connect(g.m);

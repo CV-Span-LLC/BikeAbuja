@@ -5,7 +5,7 @@ const city = JSON.parse(readFileSync(new URL('../public/data/city.json', import.
 export const PLACES = {
   gate: 'Abuja City Gate', mosque: 'National Mosque', church: 'National Christian Centre', assembly: 'National Assembly', fountain: 'Unity Fountain',
   hilton: 'Transcorp Hilton, Maitama', wtc: 'World Trade Centre', tower: 'Millennium Tower', nnpc: 'NNPC Towers', ship: 'Ship House, Area 10',
-  stadium: 'National Stadium', wuse: 'Wuse Market', banex: 'Banex, Wuse II', utako: 'Utako Market', mabushi: 'Mabushi', jabi: 'Jabi Lake Mall', wonder: 'Magicland', villa: 'Asokoro, under Aso Rock', silver: 'Silverbird, CBD',
+  stadium: 'National Stadium', wuse: 'Wuse Market', banex: 'Banex, Wuse II', utako: 'Utako Market', mabushi: 'Mabushi', a1: 'Area 1, Garki', berger: 'Berger Roundabout', jabi: 'Jabi Lake Mall', wonder: 'Magicland', villa: 'Asokoro, under Aso Rock', silver: 'Silverbird, CBD',
   map: 'A street picked on the map', hidden: 'Started near a hidden place'
 }
 export const BIKES = { road: 'Zuma R1 (road)', electric: 'Jabi E (electric)', cruiser: 'Maitama X (electric)', bmx: 'Garki 20 (BMX)', track: 'Aso Pista (fixed gear)' }
@@ -25,7 +25,7 @@ export const HIDDEN = {
   baskets: 'Tomato baskets', suya: 'The suya stand', ball: 'The stadium ball', canoe: 'The canoe by the pond', tortoise: 'The stone tortoise', cairn: 'Stones for Aso Rock'
 }
 export const HITS = { car: 'A vehicle', person: 'A person', tree: 'A tree', post: 'A post, bin or wall' }
-export const VENUES = { wash: 'Car wash', park: 'Motor park', joint: 'Night suya and fish spot', mosque: 'Friday prayer', church: 'Sunday service', ball: 'Roadside football' }
+export const VENUES = { wash: 'Car wash', park: 'Motor park', joint: 'Night suya and fish spot', mosque: 'Friday prayer', church: 'Sunday service', ball: 'Roadside football', clean: 'Refuse collection' }
 export const TIMES = ['Morning', 'Afternoon', 'Golden hour', 'Night']
 export const AREAS = city.areas.map(a => a.n)
 const flat = s => s.toLowerCase().replace(/[^a-z0-9]/g, '')

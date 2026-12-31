@@ -6,7 +6,7 @@ import{W,height,roadsAt}from'./world.js';
 import{extrude,hip}from'./buildings.js';
 import{addPost}from'./posts.js';
 import{armsPicture}from'./gate.js';
-import{Kit,clearPlot}from'./places.js';
+import{newKit,kitMesh,clearPlot}from'./places.js';
 import{parkAt}from'./parked.js';
 import{enclose,post,addGate}from'./secure.js';
 const L=h=>{const c=new T.Color(h);return[c.r*255,c.g*255,c.b*255]},FONT='Overpass,"Helvetica Neue",Arial,sans-serif';
@@ -125,7 +125,7 @@ export const MODELS={
   // taxis and private cars on the visitors' side
   const a=Math.atan2(o.nx,o.nz);for(let i=0;i<8;i++)if(i!=2&&i!=6){const[x,z]=o.world(5+i*3.1,33.6);i%3?parkAt.add?.(x,z,a+(i%2?Math.PI:0)):parkAt.put?.(x,z,a,'taxi')}}};
 // solar roofs over the car parks, and the steel arch over the way in to Works
-export function buildMabushi({scene,solid,uv,pad}){const S=uv.o,k=new Kit;k.g=null;if(!S.pv)return;
+export function buildMabushi({scene,solid,uv,pad}){const S=uv.o,k=newKit();k.g=null;if(!S.pv)return;
  for(const[x,z,w,d]of SOLAR){const rows=Math.max(1,Math.round(d*2/7.2)),rd=d*2/rows,n=Math.max(1,Math.round(w*2/5.4)),cw=w*2/n;pad({x,z,cx:1,cz:0,nx:0,nz:1,d:1e9},-w,w,-d,d,.05);
   for(let r=0;r<rows;r++){const Z=z-d+(r+.5)*rd,D=Math.min(5.8,rd-.5);for(let i=0;i<n;i++){const X=x-w+(i+.5)*cw,y=height(X,Z),t=.13;k.pic(cw-.12,D,S.pv,X,y+3.25,Z,0,0,4,-Math.PI/2+t);k.box(cw,.1,.1,'#c5cacd',X,y+3.2+D*.3*Math.sin(t),Z-D*.3);k.box(cw,.1,.1,'#c5cacd',X,y+3.2-D*.3*Math.sin(t),Z+D*.3)}
    for(let i=0;i<=n;i+=2){const X=x-w+i*cw,y=height(X,Z);k.box(.22,3.2,.22,'#b9bec1',X,y+1.5,Z);for(const e of[-1,1])k.rod([X,y+2,Z],[X,y+3.12-e*D*.36*.13,Z+e*D*.36],.06,'#b9bec1',5);addPost(X,Z,.16,y,'thing')}
@@ -133,5 +133,5 @@ export function buildMabushi({scene,solid,uv,pad}){const S=uv.o,k=new Kit;k.g=nu
  {const h=roadsAt(-4031,-2139.5,6).find(h=>h.r.c==1),x=-4031.2,z=-2138.6,y=height(x,z),R=8.2,C='#7a5a3c';let a=null,b=null;for(let i=0;i<=14;i++){const t=i/14*Math.PI,p=[x-Math.cos(t)*R,y+4.4+Math.sin(t)*2.9,z],q=[x-Math.cos(t)*(R-.75),y+4+Math.sin(t)*2.55,z];for(const e of[-.6,.6])if(a){k.rod([a[0],a[1],z+e],[p[0],p[1],z+e],.075,C);k.rod([b[0],b[1],z+e],[q[0],q[1],z+e],.075,C);k.rod([b[0],b[1],z+e],[p[0],p[1],z+e],.045,C,5)}k.rod([p[0],p[1],z-.6],[p[0],p[1],z+.6],.045,C,5);a=p;b=q}
   for(const e of[-1,1]){k.box(1.1,4.6,1.7,'#e9e6dc',x+e*(R-.3),y+2.1,z);k.box(1.3,.3,1.9,'#7a5a3c',x+e*(R-.3),y+4.45,z);addPost(x+e*(R-.3),z,.75,y,'thing');addPost(x+e*(R-.3),z+.6,.6,y,'thing')}
   k.with(0,.5,()=>{for(const e of[1,-1]){k.add(new T.CircleGeometry(.95,26),'#1d5c8f',x,y+6.6,z+e*.72,0,e>0?0:Math.PI);k.pic(1.3,1.3,S.seal,x,y+6.6,z+e*.75,e>0?0:Math.PI,.5)}});if(!h)console.warn('no lane under the arch')}
- const g=k.geo();g.computeBoundingSphere();const m=new T.Mesh(g,solid);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m)}
+ const m=kitMesh(k,solid,600);m.matrixAutoUpdate=false;scene.add(m)}
 export const terminal=()=>term;

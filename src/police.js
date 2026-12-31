@@ -7,7 +7,7 @@ import{area,reserved,stands}from'./places.js';
 import{spots}from'./parked.js';
 import{lots}from'./fuel.js';
 import{check,cops,conv,POSE,walkTo,sayAs,footY,pos,laneOf,startPatrol,patrol,parkHilux,overlap,_street}from'./life.js';
-const R=Math.random,HOT=/^(Wuse|Wuse II|Mabushi|Utako)$/;
+const R=Math.random,HOT=/^(Wuse|Wuse II|Mabushi|Utako|Berger|Area 1)$/;
 export const police={due:35+R()*30,next:70+R()*50,hot:false,seen:false};let look=0,t=0,clock=0;
 const at=(u,l,o={})=>pos(check.r,clamp(check.s+check.dir*u,0,check.r.len),check.dir,l,o);
 // ---------- where ----------

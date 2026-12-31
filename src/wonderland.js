@@ -6,7 +6,7 @@ import{mergeGeometries}from'three/addons/utils/BufferGeometryUtils.js';
 import{W,height,roadsAt,collide,inside,rng}from'./world.js';
 import{patch,U}from'./ground.js';
 import{addPost}from'./posts.js';
-import{Kit,UP,stands,table,chair}from'./places.js';
+import{Kit,newKit,kitMesh,UP,stands,table,chair}from'./places.js';
 import{parkAt}from'./parked.js';
 import{fence,post,addGate}from'./secure.js';
 import{cast,POSE,dressCast,walkTo,movers}from'./life.js';
@@ -71,7 +71,7 @@ const lion=(k,x,z,ry)=>{const g=k.g;k.g=g.clone().multiply(new T.Matrix4().makeR
 let live=[],fixed=[],crew=null,wat=null,root=null,arm=null,spray=null;
 const water=()=>patch(new T.MeshStandardMaterial({color:0x2f9fd8,roughness:.10,metalness:.05}),{fh:'float wv(vec2 p){return texture2D(uNoise,p*.09+uTime*.012).r+texture2D(uNoise,p.yx*.16-uTime*.017).g;}',col:'float q=wv(vW.xz);diffuseColor.rgb*=.70+.34*q;diffuseColor.rgb+=vec3(.55,.75,.8)*smoothstep(1.22,1.42,q)*.5;',norm:'{float e=.35,h=wv(vW.xz);vec3 b=vec3(wv(vW.xz+vec2(e,0.))-h,0.,wv(vW.xz+vec2(0.,e))-h);normal=normalize(normal-(viewMatrix*vec4(b,0.)).xyz*.55);}'});
 export function buildPark({scene,uv,solid,pad}){const Q=uv.w,R=rng(88);root=scene;wat=water();const rub=masonry(9),crs=masonry(15);
- const keep=(o,x,z,r=260)=>{fixed.push({o,x,z,r});scene.add(o);return o},zone=()=>{const k=new Kit;k.g=null;return k},close=(k,far)=>{const g=k.geo();g.computeBoundingSphere();const m=new T.Mesh(g,solid);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;const c=g.boundingSphere.center;return keep(m,c.x,c.z,far)};
+ const keep=(o,x,z,r=260)=>{fixed.push({o,x,z,r});scene.add(o);return o},zone=()=>{const k=newKit();k.g=null;return k},close=(k,far)=>{const m=kitMesh(k,solid);m.matrixAutoUpdate=false;const c=m.geometry.boundingSphere.center;return keep(m,c.x,c.z,far)};
  // something that moves: built round its own pivot, hung in the frame of its site
  const move=(s,f,make,y=s.y,u=0,v=0)=>{const k=new Kit;k.g=null;make(k);const g=k.geo(),m=new T.Mesh(g,solid),h=new T.Group;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;h.matrixAutoUpdate=false;h.matrix.copy(s.m(y,u,v));h.add(m);scene.add(h);movers.push(m);live.push({s,h,f:t=>f(m,t)});return m},
   many=(s,n,make,f,y=s.y)=>{const k=new Kit;k.g=null;make(k);const m=new T.InstancedMesh(k.geo(),solid,n),h=new T.Group,M=new T.Matrix4;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;h.matrixAutoUpdate=false;h.matrix.copy(s.m(y));h.add(m);scene.add(h);movers.push(m);live.push({s,h,f:t=>{for(let i=0;i<n;i++){f(M,i,t);m.setMatrixAt(i,M)}m.instanceMatrix.needsUpdate=true}});return m};

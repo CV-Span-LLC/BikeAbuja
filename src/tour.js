@@ -12,6 +12,7 @@ export const TOUR={
  ship:{d:180,e:.26,a:-1.2,k:.4,say:'A building shaped like a ship, in the older streets of Garki.'},stadium:{d:400,e:.20,a:-1.9,k:.2,say:'Room for sixty thousand, with long clear roads outside.'},
  wuse:{d:170,e:.32,a:-1.5,k:.6,say:'Traders, traffic and tight turns around the main market.'},banex:{d:150,e:.30,a:-.9,k:.6,say:'Phone shops, plazas and the busiest lights in Wuse II.'},
  utako:{d:185,e:.30,a:-.75,k:.6,say:'Market streets, motor parks and conductors calling for passengers.'},mabushi:{d:190,e:.28,a:-1.0,k:.6,say:'Buses, red-earth side streets and the big roads out of town.'},
+ a1:{d:175,e:.27,a:.75,k:.5,say:'Four floors of small shops, taxis outside and the old secretariat up the road.'},berger:{d:215,e:.25,a:.9,k:.5,say:'The roundabout under the flyover, where the buses to everywhere fill up.'},
  jabi:{d:290,e:.30,a:-.92,k:.4,say:'The mall with its back to the water, terraces and a jetty on the bank.'},
  wonder:{d:74,e:.17,a:-.78,k:.62,say:'The stone castle gate, the security check and all the rides behind it.'},
  villa:{d:330,e:.09,a:-.62,k:1,say:'Quiet hill roads with the great rock standing over them.'},silver:{d:140,e:.17,a:1.95,k:.6,say:'Cinema, shops and wide pavements in the centre.'}};

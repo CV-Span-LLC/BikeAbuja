@@ -3,9 +3,9 @@ import * as T from 'three';
 import{W,height,rng,lerp,clamp,roadsAt}from'./world.js';
 import{patch,U}from'./ground.js';
 // how worn the local streets are, by district (0 smooth, 1 very rough)
-const WEAR={'Garki':.9,'Garki II':.75,'Wuse':.85,'Mabushi':1,'Utako':.75,'Jabi':.45,'Wuye':.6,'Dakibiyu':.8,'Kado':.6,'Kukwaba':.9,'Wuse II':.5,'Central Business District':.3,'Maitama':.22,'Asokoro':.22,'Three Arms Zone':0};
+const WEAR={'Garki':.9,'Garki II':.75,'Wuse':.85,'Mabushi':1,'Area 1':.85,'Berger':.7,'Utako':.75,'Jabi':.45,'Wuye':.6,'Dakibiyu':.8,'Kado':.6,'Kukwaba':.9,'Wuse II':.5,'Central Business District':.3,'Maitama':.22,'Asokoro':.22,'Three Arms Zone':0};
 // Some small unnamed back streets were never tarred: this share of them, by district. They are red earth, and they are where dust comes from.
-const EARTH={'Mabushi':.6,'Utako':.3,'Jabi':.25,'Wuye':.35,'Dakibiyu':.5,'Kado':.3,'Kukwaba':.55,'Garki':.24,'Wuse':.16,'Garki II':.14};
+const EARTH={'Mabushi':.6,'Area 1':.2,'Berger':.2,'Utako':.3,'Jabi':.25,'Wuye':.35,'Dakibiyu':.5,'Kado':.3,'Kukwaba':.55,'Garki':.24,'Wuse':.16,'Garki II':.14};
 // the hump-and-hollow surface of an untarred street, as depth in metres
 export const rutAt=(x,z)=>.020+.013*Math.sin(x*2.1+1.5*Math.sin(z*1.3))*Math.sin(z*2.3+1.2*Math.sin(x*.9))+.007*Math.sin(x*5.3+z*4.1);
 // block paving: shallow unevenness and the joints between the stones, a few millimetres
@@ -20,6 +20,8 @@ export function wearRoads(){const R=rng(404),D=rng(911);
      if(roadsAt(x,z,.4).some(h=>h.r!==r&&(h.r.c>r.c||h.r.c==r.c&&h.r.id<r.id&&h.d<h.r.w/2||h.off>.3)))continue;if(holes.some((h,i)=>i>holes.length-6&&Math.hypot(h.x-x,h.z-z)<h.r+rad+.2))continue;
      const h={x,z,r:rad,d:dep,a:Math.atan2(dx,dz)+(R()-.5)*.8,k:1+R()*.6,s:R(),c:r.c,wet:R()<.28};holes.push(h);const i=Math.floor(x/C),j=Math.floor(z/C);for(let p=-1;p<2;p++)for(let v=-1;v<2;v++){const key=gk(i+p,j+v);let l=G.get(key);l||G.set(key,l=[]);l.push(h)}}}
    s+=(7+R()*34)/(r.bad+.12)}}}
+// an open manhole is felt like a pothole, but it is drawn by src/waste.js
+export function addPit(h){const i=Math.floor(h.x/C),j=Math.floor(h.z/C);for(let p=-1;p<2;p++)for(let v=-1;v<2;v++){const key=gk(i+p,j+v);let l=G.get(key);l||G.set(key,l=[]);l.push(h)}}
 // depth of the road surface below normal at a point, in metres
 export function holeAt(x,z){const L=G.get(gk(Math.floor(x/C),Math.floor(z/C)));if(!L)return 0;let m=0;for(const h of L){const dx=x-h.x,dz=z-h.z,s=Math.sin(h.a),c=Math.cos(h.a),u=(dx*c-dz*s)/h.r,v=(dx*s+dz*c)/(h.r*h.k),q=u*u+v*v;if(q<1)m=Math.max(m,h.d*(1-q*q))}return m}
 export function makeHoles(scene){const n=holes.length;if(!n)return;const g=new T.PlaneGeometry(1,1,4,4).rotateX(-Math.PI/2);

@@ -26,6 +26,7 @@ export function start({ file, port, host = '127.0.0.1', demo = false, proxy = fa
   // files are read once and kept, squeezed where that helps
   const files = new Map()
   const addDir = (dir, at) => { if (existsSync(dir)) for (const f of readdirSync(dir, { recursive: true })) { const p = join(dir, f); if (statSync(p).isFile() && !/(^|\/)\./.test(f)) addFile(p, at + f.replaceAll('\\', '/')) } }
+  // a file asked for with the mark of its contents (?v=, from tools/squeeze.mjs) never changes, so browsers may keep it for good
   const put = (url, type, body) => { const f = { body, type, tag: '"' + createHash('sha1').update(body).digest('base64url') + '"', gz: /text|json|svg|xml/.test(type) ? gzipSync(body, { level: 9 }) : null, keep: /\/assets\//.test(url) }; files.set(url, f); return f }
   let game = null // the game's own page, before the search details go in
   const addFile = (p, url) => {
@@ -92,7 +93,7 @@ export function start({ file, port, host = '127.0.0.1', demo = false, proxy = fa
       const f = files.get(path)
       if (!f && game && /text\/html/.test(req.headers.accept || '')) return send(404, lost, { ...HEAD, ...wide, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
       if (!f) return send(404, path === '/' ? 'The game is not built yet. Run npm run build, then start the server again.' : 'Not found', { ...HEAD, 'Content-Type': 'text/plain' })
-      const head = { ...(portal ? PORTAL : HEAD), ...(!portal && f.type.startsWith('text/html') && !seo.read().open ? { 'X-Robots-Tag': 'noindex' } : {}), ...wide, 'Content-Type': f.type, ETag: f.tag, 'Cache-Control': lock !== null ? 'private, no-cache' : f.keep ? 'public, max-age=31536000, immutable' : 'no-cache', Vary: 'Accept-Encoding' }
+      const head = { ...(portal ? PORTAL : HEAD), ...(!portal && f.type.startsWith('text/html') && !seo.read().open ? { 'X-Robots-Tag': 'noindex' } : {}), ...wide, 'Content-Type': f.type, ETag: f.tag, 'Cache-Control': lock !== null ? 'private, no-cache' : f.keep || url.searchParams.get('v') === f.tag.slice(1, 11) ? 'public, max-age=31536000, immutable' : 'no-cache', Vary: 'Accept-Encoding' }
       if (req.headers['if-none-match'] === f.tag) return send(304, undefined, head)
       if (f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) return send(200, f.gz, { ...head, 'Content-Encoding': 'gzip' })
       send(200, f.body, head)

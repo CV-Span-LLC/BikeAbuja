@@ -1,3 +1,5 @@
+import{long,rest as breathe}from'./rest.js';
+import{List,index}from'./list.js';
 import{LIGHT}from'./light.js';
 import * as T from 'three';
 import{W,height,lerp,rng,clamp,roadsAt,headroom,smooth}from'./world.js';
@@ -5,8 +7,9 @@ import{waterMat,waterMesh}from'./water.js';
 import{addPost}from'./posts.js';
 export const U={time:{value:0},noise:{value:null},night:{value:0},cam:{value:new T.Vector3()},pa:{value:null},pn:{value:null},sun:{value:new T.Vector3(0,1,0)},crack:{value:null},crew:{value:null},cover:{value:null}};
 // photographed surfaces, held as two texture arrays: colour relative to its own average, and normal.xy + roughness
-export const LAYERS=11;
-export async function loadSurfaces(size){const mk=async(k,cs)=>{const d=new Uint8Array(size*size*4*LAYERS),im=await Promise.all(Array.from({length:LAYERS},(_,i)=>new T.ImageLoader().loadAsync(`./tex/${size<1024?'s/':''}${k}${i}.webp`)));
+// layers 11 to 13 (corrugated iron, clay tiles, worn plaster) come with the full pictures; until then concrete and plaster stand in
+export const LAYERS=LIGHT?11:14;const FIRST_=[8,8,7];
+export async function loadSurfaces(size){const mk=async(k,cs)=>{const d=new Uint8Array(size*size*4*LAYERS),im=await Promise.all(Array.from({length:LAYERS},(_,i)=>new T.ImageLoader().loadAsync(`./tex/${size<1024?'s/':''}${k}${size<1024&&i>10?FIRST_[i-11]:i}.webp`)));
   const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true});im.forEach((q,i)=>{g.drawImage(q,0,0,size,size);d.set(g.getImageData(0,0,size,size).data,i*size*size*4)});
   const t=new T.DataArrayTexture(d,size,size,LAYERS);t.colorSpace=cs;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null};return t};
  [U.pa.value,U.pn.value]=await Promise.all([mk('c',T.SRGBColorSpace),mk('n',T.NoColorSpace)])}
@@ -112,17 +115,17 @@ export function weld(g){const A=Object.entries(g.attributes).filter(([,a])=>!a.i
  const m=ix?ix.count:n,I=keep.length>65535?new Uint32Array(m):new Uint16Array(m);for(let i=0;i<m;i++)I[i]=map[ix?ix.getX(i):i];g.setIndex(new T.BufferAttribute(I,1));return g}
 // pavements and kerbs per city block, for hiding the far ones
 export const walks=[],tar=[],lands=[];
-export function geo(p,n,i,more={}){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if(n){const a=new Int8Array(n.length/3*4);for(let q=0,j=0;q<n.length;q+=3,j+=4){a[j]=Math.round(n[q]*127);a[j+1]=Math.round(n[q+1]*127);a[j+2]=Math.round(n[q+2]*127)}g.setAttribute('normal',new T.BufferAttribute(a,4,true))}for(const k in more)g.setAttribute(k,new T.Float32BufferAttribute(more[k][0],more[k][1]));if(i)g.setIndex(i);return g}
+export function geo(p,n,i,more={}){const g=new T.BufferGeometry();g.setAttribute('position',p instanceof Float32Array?new T.BufferAttribute(p,3):new T.Float32BufferAttribute(p,3));if(n instanceof Int8Array){const a=new Int8Array(n.length/3*4);for(let q=0,j=0;q<n.length;q+=3,j+=4){a[j]=n[q];a[j+1]=n[q+1];a[j+2]=n[q+2]}g.setAttribute('normal',new T.BufferAttribute(a,4,true))}else if(n){const a=new Int8Array(n.length/3*4);for(let q=0,j=0;q<n.length;q+=3,j+=4){a[j]=Math.round(n[q]*127);a[j+1]=Math.round(n[q+1]*127);a[j+2]=Math.round(n[q+2]*127)}g.setAttribute('normal',new T.BufferAttribute(a,4,true))}for(const k in more)g.setAttribute(k,more[k][0]instanceof Float32Array?new T.BufferAttribute(...more[k]):new T.Float32BufferAttribute(more[k][0],more[k][1]));if(i)g.setIndex(i);return g}
 
 // ---------- roads ----------
-export function makeRoads(scene){
- const CH=1000,chunks=new Map(),chunk=(x,z)=>{const k=Math.floor(x/CH)+','+Math.floor(z/CH);let c=chunks.get(k);if(!c)chunks.set(k,c=[0,1,2,3].map(()=>({p:[],n:[],a:[],b:[],i:[]})));return c};
+export async function makeRoads(scene){
+ const CH=1000,chunks=new Map(),chunk=(x,z)=>{const k=Math.floor(x/CH)+','+Math.floor(z/CH);let c=chunks.get(k);if(!c)chunks.set(k,c=[0,1,2,3].map(()=>({p:new List(Float32Array),n:new List(Int8Array,127),a:new List(Float32Array),b:new List(Float32Array),i:new List(Uint32Array)})));return c};
  const jn=new Map(),key=p=>Math.round(p.x*5)+','+Math.round(p.z*5);
  for(const r of W.roads)for(const p of r.p)if(p.j){const k=key(p);let a=jn.get(k);a||jn.set(k,a=[]);if(!a.includes(r))a.push(r)}
  const ends=new Map;for(const r of W.roads)for(const p of[r.p[0],r.p.at(-1)])if(p.o>.3){const k=key(p);let a=ends.get(k);a||ends.set(k,a=[]);if(!a.includes(r))a.push(r)}
- const lamps=[],pillars=[],opens=(r,x,z,y)=>roadsAt(x,z,1.2).some(h=>h.r!==r&&h.r.c>0&&!(h.r.dirt||r.dirt)&&Math.abs(h.y-y)<(h.a.tp?.25:.6))?1:0;
+ const lamps=[],pillars=[],opens=(r,x,z,y)=>roadsAt(x,z,1.2,r).some(h=>h.r!==r&&h.r.c>0&&!(h.r.dirt||r.dirt)&&Math.abs(h.y-y)<(h.a.tp?.25:.6))?1:0;
  // biggest roads first: a smaller one then banks its edges to meet the drawn surface of the ones already there
- for(const r of [...W.roads].sort((a,b)=>b.c-a.c||b.w-a.w||b.len-a.len||a.id-b.id)){
+ for(const r of [...W.roads].sort((a,b)=>b.c-a.c||b.w-a.w||b.len-a.len||a.id-b.id)){if(long())await breathe();
   const gaps=[];for(const p of r.p)if(p.j){let g=0;for(const q of jn.get(key(p)))if(q!==r&&q.c>=2&&q.c>=r.c)g=Math.max(g,q.w/2+2);gaps.push([p.s,g,1])}
   const P=[];for(let k=0;k+1<r.p.length;k++){const a=r.p[k],b=r.p[k+1],L=b.s-a.s,m=Math.max(1,Math.ceil(L/9));for(let q=0;q<m;q++){const t=q/m;P.push({x:lerp(a.x,b.x,t),z:lerp(a.z,b.z,t),o:lerp(a.o,b.o,t),s:a.s+L*t})}}P.push(r.p.at(-1));
   const N=P.length,cont=new Set;for(let i=0;i<N;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(N-1,i+1)],p=P[i];let dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;p.rx=-dz/l;p.rz=dx/l;let m=1;if(i&&i<N-1){const c=P[i-1],ux=p.x-c.x,uz=p.z-c.z,ul=Math.hypot(ux,uz)||1,co=Math.abs((ux*dx+uz*dz)/(ul*l));m=1/Math.max(.6,co)}p.m=m;p.y=height(p.x,p.z);
@@ -132,7 +135,7 @@ export function makeRoads(scene){
   const edge=(p,s)=>{const x=p.x+p.rx*r.w/2*p.m*s,z=p.z+p.rz*r.w/2*p.m*s;return[x,z,lerp(height(x,z),p.y,clamp(p.o/.5,0,1))+p.o]};
   if(r.c>0){
    // banking: how far each edge must move to lie on the road it touches; it eases back to nothing beyond the joint
-   const on=(x,z,y,pad)=>{let b=null;for(const h of roadsAt(x,z,pad))if(h.r!==r&&h.r.c>0&&h.a.tp&&Math.abs(h.y-y)<.7&&(!b||h.d-h.r.w/2<b.d-b.r.w/2))b=h;return b?b.y-y:null};
+   const on=(x,z,y,pad)=>{let b=null;for(const h of roadsAt(x,z,pad,r))if(h.r!==r&&h.r.c>0&&h.a.tp&&Math.abs(h.y-y)<.7&&(!b||h.d-h.r.w/2<b.d-b.r.w/2))b=h;return b?b.y-y:null};
    const T=P.map(p=>{const L=on(...edge(p,-1),1.2),R=on(...edge(p,1),1.2);if(L===null&&R===null)return null;const c=on(p.x,p.z,p.y+p.o,0);
     // the middle lies on the other road too: the free edge goes the other way, so the middle stays where it is
     return[L??(c===null?null:clamp(2*c-R,-.5,.5)),R??(c===null?null:clamp(2*c-L,-.5,.5))]});
@@ -156,12 +159,12 @@ export function makeRoads(scene){
   // flyover sides
   const B=C[3],q=(a,b,c,d,nx,ny,nz)=>{const k=B.p.length/3;for(const v of[a,b,c,d]){B.p.push(...v);B.n.push(nx,ny,nz)}B.i.push(k,k+1,k+2,k,k+2,k+3)};
   // a ramp is solid earth, except where another road runs underneath: there it is a bridge
-  const open=i=>{if(r.lift)return true;const a=P[i],b=P[i+1];if(!a||!b||Math.max(a.o,b.o)<3.6)return false;for(const t of[0,.25,.5,.75,1])for(const s of[-1,0,1]){const x=lerp(a.x,b.x,t)+a.rx*hw*s,z=lerp(a.z,b.z,t)+a.rz*hw*s,o=lerp(a.o,b.o,t);if(o>3.6&&roadsAt(x,z,.6).some(h=>h.r!==r&&h.r.c>=2&&o-h.off>3.4))return true}return false};
+  const open=i=>{if(r.lift)return true;const a=P[i],b=P[i+1];if(!a||!b||Math.max(a.o,b.o)<3.6)return false;for(const t of[0,.25,.5,.75,1])for(const s of[-1,0,1]){const x=lerp(a.x,b.x,t)+a.rx*hw*s,z=lerp(a.z,b.z,t)+a.rz*hw*s,o=lerp(a.o,b.o,t);if(o>3.6&&roadsAt(x,z,.6,r).some(h=>h.r!==r&&h.r.c>=2&&o-h.off>3.4))return true}return false};
   // a solid ramp that stops high up, where a bridge or another road carries on, is closed with a wall across its end
   if(!r.lift)for(const e of[0,N-1]){const p=P[e],w=(hw+.3)*p.m;if(p.o<.45||open(e?N-2:0))continue;const g=height(p.x,p.z)-.6,y=p.y+p.o-.05,f=e?1:-1,u=[p.x-p.rx*w,p.z-p.rz*w],v=[p.x+p.rx*w,p.z+p.rz*w];q([u[0],Math.min(g,height(...u)-.6),u[1]],[v[0],Math.min(g,height(...v)-.6),v[1]],[v[0],y+p.tr,v[1]],[u[0],y+p.tl,u[1]],p.rz*f,0,-p.rx*f);if(import.meta.env?.DEV)(globalThis.__ends||(globalThis.__ends=[])).push([r.id,e?1:0,p.x,p.z,p.o,p.rz*f,-p.rx*f,r.w,r.c])}
   let was=null;for(let i=0;i<N-1;i++){const a=P[i],b=P[i+1];if(a.o<.45&&b.o<.45){was=null;continue}const w=hw+.3,op=open(i);
    if(!r.lift){if(was!==null&&was!==op){const g=height(a.x,a.z)-.6,y=a.y+a.o-.05,u=[a.x-a.rx*w,a.z-a.rz*w],v=[a.x+a.rx*w,a.z+a.rz*w],f=op?1:-1,nx=a.rz*f,nz=-a.rx*f;q([u[0],g,u[1]],[v[0],g,v[1]],[v[0],y,v[1]],[u[0],y,u[1]],nx,0,nz)}was=op}
-   for(const s of[-1,1]){const A=[a.x+a.rx*w*s*a.m,a.z+a.rz*w*s*a.m],D=[b.x+b.rx*w*s*b.m,b.z+b.rz*w*s*b.m],meets=(p,o)=>roadsAt(p[0],p[1],.6).some(h=>h.r!==r&&!cont.has(h.r)&&h.r.c>0&&Math.abs(h.off-o)<1.6),lane=t=>roadsAt(lerp(A[0],D[0],t),lerp(A[1],D[1],t),-.8).some(h=>h.r!==r&&!cont.has(h.r)&&h.r.c>0&&Math.abs(h.off-lerp(a.o,b.o,t))<.6),flat=s<0?a.jl&&b.jl:a.jr&&b.jr,pr=flat?.0:[.05,.25,.5,.75,.95].some(lane)||(a.jd<26||b.jd<26)&&(meets(A,a.o)||meets(D,b.o)||meets([(A[0]+D[0])/2,(A[1]+D[1])/2],(a.o+b.o)/2))?.1:Math.min(a.o,b.o)<.45?.35:.95,ya=a.y+a.o+(s<0?a.tl:a.tr),yb=b.y+b.o+(s<0?b.tl:b.tr),la=op?ya-1.25:Math.min(a.y,height(...A))-.6,lb=op?yb-1.25:Math.min(b.y,height(...D))-.6;
+   for(const s of[-1,1]){const A=[a.x+a.rx*w*s*a.m,a.z+a.rz*w*s*a.m],D=[b.x+b.rx*w*s*b.m,b.z+b.rz*w*s*b.m],meets=(p,o)=>roadsAt(p[0],p[1],.6,r).some(h=>h.r!==r&&!cont.has(h.r)&&h.r.c>0&&Math.abs(h.off-o)<1.6),lane=t=>roadsAt(lerp(A[0],D[0],t),lerp(A[1],D[1],t),-.8,r).some(h=>h.r!==r&&!cont.has(h.r)&&h.r.c>0&&Math.abs(h.off-lerp(a.o,b.o,t))<.6),flat=s<0?a.jl&&b.jl:a.jr&&b.jr,pr=flat?.0:[.05,.25,.5,.75,.95].some(lane)||(a.jd<26||b.jd<26)&&(meets(A,a.o)||meets(D,b.o)||meets([(A[0]+D[0])/2,(A[1]+D[1])/2],(a.o+b.o)/2))?.1:Math.min(a.o,b.o)<.45?.35:.95,ya=a.y+a.o+(s<0?a.tl:a.tr),yb=b.y+b.o+(s<0?b.tl:b.tr),la=op?ya-1.25:Math.min(a.y,height(...A))-.6,lb=op?yb-1.25:Math.min(b.y,height(...D))-.6;
     q([A[0],la,A[1]],[D[0],lb,D[1]],[D[0],yb+pr,D[1]],[A[0],ya+pr,A[1]],a.rx*s,0,a.rz*s);
     if(pr>.5){const I=[a.x+a.rx*(w-.3)*s,a.z+a.rz*(w-.3)*s],J=[b.x+b.rx*(w-.3)*s,b.z+b.rz*(w-.3)*s];q([A[0],ya+pr,A[1]],[D[0],yb+pr,D[1]],[J[0],yb+pr,J[1]],[I[0],ya+pr,I[1]],0,1,0);q([I[0],ya,I[1]],[J[0],yb,J[1]],[J[0],yb+pr,J[1]],[I[0],ya+pr,I[1]],-a.rx*s,0,-a.rz*s)}}
    if(op){const y0=a.y+a.o-1.25,y1=b.y+b.o-1.25;q([a.x-a.rx*w,y0,a.z-a.rz*w],[a.x+a.rx*w,y0,a.z+a.rz*w],[b.x+b.rx*w,y1,b.z+b.rz*w],[b.x-b.rx*w,y1,b.z-b.rz*w],0,-1,0);
@@ -202,6 +205,6 @@ export function makeRoads(scene){
    vec3 e=mix(vec3(.37,.195,.105),vec3(.45,.27,.165),clamp(n.r*.7+tr*.45,0.,1.))*(.84+.3*n2.r)*mix(s1,s2,lo);e*=1.-.35*smoothstep(.60,.72,n.a*.6+n2.b*.4)*(1.-tr);c=e;vec3 q=mix(e1,e2,lo);gN=vec3(q.x,0.,-q.y)*1.25;gR=1.;}
   diffuseColor.rgb=c;`});
  const conc=patch(new T.MeshStandardMaterial({roughness:.92,side:T.DoubleSide}),{ph:.7,col:`vec3 wn=wN(),wt=wallT(wn);vec2 cu=abs(wn.y)>.7?vW.xz/4.:vec2(dot(vW,wt),-vW.y)/4.;vec3 cn=phN(8.,cu,0.);gN=abs(wn.y)>.7?vec3(cn.x,0.,-cn.y):wt*cn.x+vec3(0.,cn.y,0.);gR=.9;vec4 n=texture2D(uNoise,vec2(vW.x+vW.z,vW.y*.4)*.09);diffuseColor.rgb=mix(vec3(.42,.40,.37),vec3(.56,.53,.49),n.r)*(.8+.24*n.g)*phA(8.,cu,0.);`});
- [...chunks.values()].forEach(c=>c.forEach((b,i)=>{if(!b.i.length)return;const m=new T.Mesh(geo(b.p,b.n,b.i,i<3?{aR:[b.a,4],aC:[b.b,4]}:{}),[walk,kerb,asph,conc][i]);m.receiveShadow=true;m.castShadow=i==3;m.renderOrder=i==3?0:i+1;if(i<2){m.geometry.computeBoundingSphere();walks.push(m)}else if(i==2){m.geometry.computeBoundingSphere();tar.push(m)}scene.add(m);b.p=b.n=b.a=b.b=b.i=null}));chunks.clear();
+ [...chunks.values()].forEach(c=>c.forEach((b,i)=>{if(!b.i.length)return;b.top=b.p.length/3;const m=new T.Mesh(geo(b.p.done(),b.n.done(),new T.BufferAttribute(index(b.i,b.top),1),i<3?{aR:[b.a.done(),4],aC:[b.b.done(),4]}:{}),[walk,kerb,asph,conc][i]);m.receiveShadow=true;m.castShadow=i==3;m.renderOrder=i==3?0:i+1;if(i<2){m.geometry.computeBoundingSphere();walks.push(m)}else if(i==2){m.geometry.computeBoundingSphere();tar.push(m)}scene.add(m);b.p=b.n=b.a=b.b=b.i=null}));chunks.clear();
  const box=new T.BoxGeometry(1,1,1).translate(0,.5,0),pm=new T.InstancedMesh(box,conc,pillars.length),o=new T.Object3D();pillars.forEach((p,i)=>{for(let k=-1;k<=1;k++){const l=k*Math.max(0,p[5]/2-.65);addPost(p[0]+Math.sin(p[4])*l,p[2]+Math.cos(p[4])*l,.7,p[1]+1,'pier')}o.position.set(p[0],p[1],p[2]);o.rotation.set(0,p[4],0);o.scale.set(1.3,p[3],p[5]);o.updateMatrix();pm.setMatrixAt(i,o.matrix)});pm.castShadow=pm.receiveShadow=true;pm.frustumCulled=false;scene.add(pm);
  return lamps}

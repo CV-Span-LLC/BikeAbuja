@@ -66,6 +66,8 @@ Changes: interiors removed, simplified, resized, repainted, number plates added;
   https://sketchfab.com/3d-models/c8c2a4c00c464c99969b1fc7503b14d2
 "Tuk Tuk Rikshaw" by alnmathew
   https://sketchfab.com/3d-models/0bdfdf97a0f248008806840f7188367c
+"Maintenance vehicles" by OndyRen (saurondra): the refuse truck, with new lettering
+  https://sketchfab.com/3d-models/601a416ce706453e8230b3b4c837ce84
 
 The five bicycles (cycle-*.bin). Changes: moving parts separated, simplified, resized, new materials and paint, original names and stickers removed;
 the electric bike is mirrored and has a new screen and kickstand; the road bike has a smaller front hub. See tools/make_cycles.py.

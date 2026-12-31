@@ -8,10 +8,11 @@ class Hash{constructor(c){this.c=c;this.m=new Map()}
  add(x0,z0,x1,z1,v){const c=this.c;for(let i=Math.floor(x0/c);i<=Math.floor(x1/c);i++)for(let j=Math.floor(z0/c);j<=Math.floor(z1/c);j++){const k=this.k(i,j);let a=this.m.get(k);a?a.push(v):this.m.set(k,[v])}}
  at(x,z){return this.m.get(this.k(Math.floor(x/this.c),Math.floor(z/this.c)))||[]}}
 export const W={};
-import{FRESH,bytes,rng}from'./file.js';export{FRESH,bytes,rng};
+import{long,rest}from'./rest.js';
+import{json,bytes,rng}from'./file.js';export{bytes,rng};
 export async function load(onProgress){
  const files=['city.json','terrain.bin','roads.bin','buildings.bin','fences.bin','trees.bin'];let done=0;
- const get=async f=>{const d=f.endsWith('json')?await(await fetch('./data/'+f,FRESH)).json():await bytes('./data/'+f);onProgress(++done/files.length);return d};
+ const get=async f=>{const d=f.endsWith('json')?await json('./data/'+f):await bytes('./data/'+f);onProgress(++done/files.length);return d};
  const [city,ter,roads,blds,fen,trees]=await Promise.all(files.map(get));
  Object.assign(W,city);const[CX,S]=W.pos;// how positions are packed: see tools/build_data.py
  const raw=new Uint16Array(ter),[nw,nh,ns]=W.near,[fw,fh]=W.far;
@@ -20,7 +21,7 @@ export async function load(onProgress){
  for(let i=0;i<fw*fh;i++)W.F[i]=(raw[nw*nh+i]-5000)/50;
  // roads
  let d=new DataView(roads),o=4,n=d.getUint32(0,true);W.roads=[];W.rh=new Hash(40);
- for(let i=0;i<n;i++){const np=d.getUint16(o,true),c=d.getUint8(o+2),fl=d.getUint8(o+3),w=d.getUint16(o+4,true)/10,nm=d.getUint16(o+6,true);o+=8;
+ for(let i=0;i<n;i++){if(long())await rest();const np=d.getUint16(o,true),c=d.getUint8(o+2),fl=d.getUint8(o+3),w=d.getUint16(o+4,true)/10,nm=d.getUint16(o+6,true);o+=8;
   const r={id:i,c,one:!!(fl&1),lift:!!(fl&2),w,name:W.names[nm],p:[],len:0};
   for(let k=0;k<np;k++){const x=d.getInt16(o,true)/S+CX,z=d.getInt16(o+2,true)/S,q=d.getUint16(o+4,true);o+=6;
    if(k)r.len+=Math.hypot(x-r.p[k-1].x,z-r.p[k-1].z);r.p.push({x,z,o:(q&32767)/100,j:q>>15,s:r.len})}
@@ -29,15 +30,15 @@ export async function load(onProgress){
   for(let k=0;k+1<r.p.length;k++){const a=r.p[k],b=r.p[k+1],m=w/2+4;W.rh.add(Math.min(a.x,b.x)-m,Math.min(a.z,b.z)-m,Math.max(a.x,b.x)+m,Math.max(a.z,b.z)+m,{r,k,a,b})}}
  // buildings
  d=new DataView(blds);o=4;n=d.getUint32(0,true);W.blds=[];W.bh=new Hash(40);
- for(let i=0;i<n;i++){const np=d.getUint8(o),st=d.getUint8(o+1),h=d.getUint16(o+2,true)/10,nm=d.getUint16(o+4,true);o+=6;const p=[];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
+ for(let i=0;i<n;i++){if(long())await rest();const np=d.getUint8(o),st=d.getUint8(o+1),h=d.getUint16(o+2,true)/10,nm=d.getUint16(o+4,true);o+=6;const p=[];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
   for(let k=0;k<np;k++){const x=d.getInt16(o,true)/S+CX,z=d.getInt16(o+2,true)/S;o+=4;p.push([x,z]);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
   const b={id:i,st,h,name:W.names[nm],p,x0,x1,z0,z1,x:(x0+x1)/2,z:(z0+z1)/2};W.blds.push(b);W.bh.add(x0-1,z0-1,x1+1,z1+1,b)}
  d=new DataView(fen);n=d.getUint32(0,true);W.fences=[];W.fh=new Hash(40);
- for(let i=0;i<n;i++){const f=[0,2,4,6].map(k=>d.getInt16(4+i*8+k,true)/S+(k%4?0:CX));W.fences.push(f);W.fh.add(Math.min(f[0],f[2])-1,Math.min(f[1],f[3])-1,Math.max(f[0],f[2])+1,Math.max(f[1],f[3])+1,f)}
+ for(let i=0;i<n;i++){if(long())await rest();const f=[0,2,4,6].map(k=>d.getInt16(4+i*8+k,true)/S+(k%4?0:CX));W.fences.push(f);W.fh.add(Math.min(f[0],f[2])-1,Math.min(f[1],f[3])-1,Math.max(f[0],f[2])+1,Math.max(f[1],f[3])+1,f)}
  d=new DataView(trees);n=d.getUint32(0,true);W.trees=[];
  for(let i=0;i<n;i++){const q=4+i*6;W.trees.push({x:d.getInt16(q,true)/S+CX,z:d.getInt16(q+2,true)/S,k:d.getUint8(q+4),s:d.getUint8(q+5)/100})}
  shapePark(W,height,inside,r=>{for(let k=0;k+1<r.p.length;k++){const a=r.p[k],b=r.p[k+1],m=r.w/2+4;W.rh.add(Math.min(a.x,b.x)-m,Math.min(a.z,b.z)-m,Math.max(a.x,b.x)+m,Math.max(a.z,b.z)+m,{r,k,a,b})}});
- erode();ponds();level()}
+ await rest();erode();await rest();ponds();level();await rest()}
 // Where two roads touch at nearly the same height they must be one surface: the smaller one takes the height of the bigger one for as long as
 // they touch, then goes back to its own height at an easy slope. The map data only knows heights at a few points, which left steps and ridges
 // where slip roads run into an expressway.
@@ -83,12 +84,15 @@ function cell(A,w,u,v){const i=u|0,j=v|0;u-=i;v-=j;const k=j*w+i,a=A[k],b=A[k+1]
 const topY=(a,b,r,t,l,x,z)=>{const p=a.tp,n=p.length/2-1,q=t*n,i=Math.min(n-1,q|0),f=q-i,w=r.w/2,u=clamp(l/w,-1,1)*.5+.5,L=lerp(p[i*2],p[i*2+2],f),R=lerp(p[i*2+1],p[i*2+3],f);let y=lerp(L,R,u)-(r.c>=2?.14:.08);
  if(Math.abs(l)>w){const o=lerp(a.o,b.o,t);if(o<.5){const e=(Math.abs(l)-w)*Math.sign(l),d=Math.hypot(b.x-a.x,b.z-a.z)||1;y+=(1-o*2)*(height(x,z)-height(x+(b.z-a.z)/d*e,z-(b.x-a.x)/d*e))}}return y};
 // every road segment under or beside a point
-export function roadsAt(x,z,pad=0){const out=[];for(const s of W.rh.at(x,z)){const{a,b,r}=s,dx=b.x-a.x,dz=b.z-a.z,L=dx*dx+dz*dz||1e-6,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/L,0,1),px=a.x+dx*t,pz=a.z+dz*t,q=Math.hypot(x-px,z-pz);
+// (`but`: a road whose neighbours are asked for; it and the footpaths are left out)
+export function roadsAt(x,z,pad=0,but){const out=[];for(const s of W.rh.at(x,z)){const{a,b,r}=s;if(but&&(r===but||r.c<1))continue;const dx=b.x-a.x,dz=b.z-a.z,L=dx*dx+dz*dz||1e-6,t0=((x-a.x)*dx+(z-a.z)*dz)/L,t=t0<0?0:t0>1?1:t0,px=a.x+dx*t,pz=a.z+dz*t,ex=x-px,ez=z-pz,m=r.w/2+pad;if(ex*ex+ez*ez>m*m*1.001+1e-6)continue;const q=Math.hypot(ex,ez);
   if(q<=r.w/2+pad){const l=Math.sqrt(L),off=lerp(a.o,b.o,t);out.push({r,a,k:s.k,t,d:q,px,pz,dx:dx/l,dz:dz/l,off,s:lerp(a.s,b.s,t),y:a.tp?topY(a,b,r,t,(x-px)*-dz/l+(z-pz)*dx/l,x,z):(off>.3?height(px,pz):height(x,z))+off})}}
  // on a slope the rounded end of one stretch sticks out over the next one: where the next one really passes, only that counts
  return out.length>1?out.filter(h=>h.t>0&&h.t<1||!out.some(o=>o.r===h.r&&o.t>0&&o.t<1&&(Math.abs(o.k-h.k)===1||Math.abs(o.s-h.s)<h.r.w+2))):out}
 // how high above y the lowest bridge over this spot is (its road surface); Infinity under the open sky
 export function headroom(x,z,y,pad,own){let c=Infinity;for(const h of roadsAt(x,z,pad))if(h.r!==own&&h.r.c>0&&h.off>.6&&h.y-y>2.5)c=Math.min(c,h.y-y);return c}
+// is this spot in a lake, pond or river: most spots are far from all of them, which the box round each tells at once
+export const wet=(x,z)=>W.water.some(w=>{let b=w.bb;if(!b){b=w.bb=[1e9,-1e9,1e9,-1e9];for(const[X,Z]of w.p){b[0]=Math.min(b[0],X);b[1]=Math.max(b[1],X);b[2]=Math.min(b[2],Z);b[3]=Math.max(b[3],Z)}}return x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3]&&inside(w.p,x,z)});
 export const inside=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 // push a small disc out of buildings and compound walls
 export function collide(x,z,R=.55){let hit=false;

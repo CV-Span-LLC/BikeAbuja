@@ -1,0 +1,8 @@
+// Look at any spot of the game (development only): const l=await import('/tools/look.js');l.shots([[camX,camZ,camHeight,atX,atZ,atHeight,riderX,riderZ],…up to 4])
+const r=()=>window.__ride;
+export function snap(x,z,h,tx,tz,th,px,pz){const R=r();if(px!==undefined){R.place(px,pz,0);for(let i=0;i<3;i++)R.step(.05)}R.me.visible=false;window.__cam=c=>{c.clearViewOffset();c.position.set(x,R.height(x,z)+h,z);c.lookAt(tx,R.height(tx,tz)+th,tz);c.fov=50;c.updateProjectionMatrix()};for(let i=0;i<4;i++)R.step(.12);window.__cam=null;R.me.visible=true}
+export function shots(L,time='Afternoon'){R0(time);const c=r().R.domElement,W=1200,H=760,cols=L.length>1?2:1,rows=Math.ceil(L.length/cols),out=document.createElement('canvas');out.width=W;out.height=H;const g=out.getContext('2d');L.forEach((a,i)=>{snap(...a);const w=W/cols,h=H/rows,k=Math.max(w/c.width,h/c.height),sw=w/k,sh=h/k;g.drawImage(c,(c.width-sw)/2,(c.height-sh)/2,sw,sh,(i%cols)*w,(i/cols|0)*h,w,h)});let e=document.getElementById('ov');if(!e){e=document.createElement('img');e.id='ov';e.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;object-fit:fill';document.body.append(e)}e.src=out.toDataURL('image/jpeg',.92)}
+const R0=t=>{r().setMode('ride');r().setTime(t)};
+// the n-th nearest piece of street furniture of a kind, and a view of it from the road
+export const item=(k,x,z,n=0)=>r().waste.items.filter(i=>k.test(i.k)).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[n];
+export const view=(i,d,h,side=.5)=>{const s=Math.sin(i.h),c=Math.cos(i.h);return[i.x+s*d+c*d*side,i.z+c*d-s*d*side,h,i.x,i.z,.5,i.x+s*(d+6),i.z+c*(d+6)]};

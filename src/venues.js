@@ -2,22 +2,22 @@
 // The mosques, churches and motor parks are where OpenStreetMap has them (public/data/places.json). Everything else is made up.
 // Each venue has: a plot (x,z, c = along, n = towards the road), build() for what stands there, crew() for who is there and what they do, on() for when.
 import*as T from'three';
-import{W,height,roadsAt,collide,rng,clamp,lerp,inside}from'./world.js';
+import{W,height,roadsAt,collide,rng,clamp,lerp,inside,wet}from'./world.js';
 import{patch}from'./ground.js';
 import{addPost}from'./posts.js';
 import{parkAt}from'./parked.js';
-import{Kit,UP,SPH,plot,clearPlot,verge,reserved,area,HOT,table,chair,pot,fire,bulb,U3,TYRE,bush}from'./places.js';
+import{Kit,newKit,kitMesh,UP,SPH,plot,clearPlot,verge,reserved,area,HOT,table,chair,pot,fire,bulb,U3,TYRE,bush}from'./places.js';
 import{cast,POSE,dressCast,walkTo,sayAs,footY,_street,KIND}from'./life.js';
 export const venues=[],env={night:0,time:'Afternoon',day:'Weekday'};// env is set by main.js
 export const DAYS=['Weekday','Friday','Sunday'];
 const MECCA=64.6*Math.PI/180;// direction of prayer from Abuja, clockwise from north
 const Rr=Math.random,pick=a=>a[Rr()*a.length|0],P2=6.2832;
 // ---------- where ----------
-const free=(x,z,cx,cz,nx,nz,w,d)=>{let lo=1e9,hi=-1e9;for(let u=-w;u<=w;u+=1.7)for(let v=-d;v<=d;v+=1.7){const X=x+cx*u+nx*v,Z=z+cz*u+nz*v,y=height(X,Z);lo=Math.min(lo,y);hi=Math.max(hi,y);if(hi-lo>1.7||roadsAt(X,Z,2.6).some(h=>h.r.c>0)||collide(X,Z,.5).hit||reserved(X,Z)||W.water.some(q=>inside(q.p,X,Z)))return false}return true};
+const free=(x,z,cx,cz,nx,nz,w,d)=>{let lo=1e9,hi=-1e9;for(let u=-w;u<=w;u+=1.7)for(let v=-d;v<=d;v+=1.7){const X=x+cx*u+nx*v,Z=z+cz*u+nz*v,y=height(X,Z);lo=Math.min(lo,y);hi=Math.max(hi,y);if(hi-lo>1.7||roadsAt(X,Z,2.6).some(h=>h.r.c>0)||collide(X,Z,.5).hit||reserved(X,Z)||wet(X,Z))return false}return true};
 // open ground close to a building, with its long side set at an angle that is given (rows of worshippers all face one way)
 function court(x0,z0,w,d,face,r0){let b=null;for(let r=r0;r<150;r+=6)for(let i=0;i<28;i++){const a=i/28*P2,x=x0+Math.cos(a)*r,z=z0+Math.sin(a)*r,h=face===null?Math.atan2(x0-x,z0-z):face,nx=Math.sin(h),nz=Math.cos(h),cx=nz,cz=-nx;let rd=70;for(const q of[14,26,40])if(rd==70&&[0,1,2,3,4,5,6,7].some(k=>roadsAt(x+Math.cos(k*.785)*q,z+Math.sin(k*.785)*q,2).some(h=>h.r.c>1&&h.off<.3)))rd=q;const c=r+rd*2.2;if(b&&c>=b.c||!free(x,z,cx,cz,nx,nz,w,d))continue;b={c,x,z,cx,cz,nx,nz,w,d,kill:[]}}return b}
 export function planVenues(LIST){venues.length=0;const R=rng(1207),put=(k,n,p,o={})=>{if(!p)return false;venues.push(clearPlot(Object.assign(p,{k,n},o)));return true};
- for(const[k,n,x,z]of LIST){
+ for(const[k,n,x,z]of[...LIST,['park','Berger Bus Stop',-4290,-880],['park','Area 1 Bus Stop',-2150,3215]]){
   if(k=='park'&&!put('park',n,plot(x,z,{w:15,d:8.5,reach:260,big:500,most:2})))console.warn('no room for park',n);
   if(k=='mosque'){const big=/National/.test(n);if(!put('mosque',n,court(x,z,big?14:8.5,big?10:7,Math.PI-MECCA,big?72:12)))console.warn('no room at',n)}
   if(k=='church'){const big=/National/.test(n);if(!put('church',n,court(x,z,9,7.5,null,big?56:14)))console.warn('no room at',n)}}
@@ -96,7 +96,7 @@ const BUILD={
   on2(k,v,-4,-8.9,()=>k.cyl(.17,3.4,'#6d4c2a',0,.2,0,0,Math.PI/2,.15,10));for(const a of[2.2,3.1,4.0])on2(k,v,a,-8.9,()=>{k.add(TYRE,'#1a1b1d',0,.12,0,Math.PI/2,0,0,1.2);k.add(TYRE,'#1d1e20',0,.32,0,Math.PI/2,0,0,1.15)});post(v,-4,-8.9,.2);
   for(let i=0;i<12;i++)on2(k,v,6+R()*2.4,-8.9+R()*.8,()=>k.box(.09,.05,.25,['#1f5fae','#c8202a','#1b1c1f','#e6b800'][i&3],0,.05,0,R()*3))}};
 export function build({scene,solid,pad,R,phone,frame}){for(const c of phone?[0xffc27a]:[0xffc27a,0xff5fa8]){const l=new T.PointLight(c,0,30,1.25);l.visible=false;glow.push(l);scene.add(l)}
- for(const v of venues){v.y=height(v.x,v.z);v.pad=/wash|park|joint/.test(v.k);const k=new Kit;k.g=frame(v,v.y);BUILD[v.k](k,v,R);const g=k.geo();g.computeBoundingSphere();const m=new T.Mesh(g,solid);m.castShadow=m.receiveShadow=true;m.visible=false;scene.add(m);parts.push([v,m]);if(v.pad)pad(v,-v.w,v.w,-v.d,v.d+(v.r?verge(v.r)+.3:0));
+ for(const v of venues){v.y=height(v.x,v.z);v.pad=/wash|park|joint/.test(v.k);const k=newKit();k.g=frame(v,v.y);BUILD[v.k](k,v,R);const m=kitMesh(k,solid);m.visible=false;scene.add(m);parts.push([v,m]);if(v.pad)pad(v,-v.w,v.w,-v.d,v.d+(v.r?verge(v.r)+.3:0));
   const a=Math.atan2(v.nx,v.nz);
   if(v.k=='wash')for(const[u,b]of[[-.5,-4.2],[3.5,-4.2],[-2.2,2.6]])parkAt.put?.(wx(v,u,b),wz(v,u,b),a+(R()<.3?Math.PI:0),['camry18','corolla','corolla03','accord18','crv','hilux','prado','camry07','accord07'].sort(()=>R()-.5).find(n=>KIND.some(q=>q[0]==n))||KIND[0][0]);
   if(v.k=='park'){v.bus=[];for(let i=0;i<6;i++){const u=-9+i*3.7,b=-1.2,q=parkAt.put?.(wx(v,u,b),wz(v,u,b),a,i==5?'keke':'van');if(q)v.bus.push([u,b,q])}const K=new Kit;K.g=frame(v,v.y);v.bus.forEach(([u,b,q],i)=>{if(q.H<1.9)return;const y=q.y-v.y+q.H+.22,s=uv.dest[(i+venues.indexOf(v))%uv.dest.length];for(const[z,r]of[[.04,0],[-.04,Math.PI]])K.pic(1.75,.33,s,u,y,b+q.L*.35+z,r,.5);K.box(1.8,.36,.05,'#2b2e31',u,y,b+q.L*.35);for(const e of[-.6,.6])K.rod([u+e,y-.28,b+q.L*.35],[u+e,y-.1,b+q.L*.35],.02,'#444',4)});if(v.bus.length){const h=new T.Mesh(K.geo(),solid);h.geometry.computeBoundingSphere();h.castShadow=true;h.visible=false;scene.add(h);parts.push([v,h])}}}
@@ -105,7 +105,7 @@ export function build({scene,solid,pad,R,phone,frame}){for(const c of phone?[0xf
   if(P.length){const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('aA',new T.Float32BufferAttribute(A,1));g.setIndex(I);g.computeVertexNormals();const m=new T.Mesh(g,patch(new T.MeshStandardMaterial({color:0xa8663f,roughness:.97,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6}),{vh:'attribute float aA;varying float vA;',v:'vA=aA;',fh:'varying float vA;',col:'float n1=texture2D(uNoise,vW.xz*.05).r,n2=texture2D(uNoise,vW.xz*.55).g,n3=texture2D(uNoise,vW.xz*.17+.4).r;diffuseColor.rgb*=.74+.34*n1+.22*n2;diffuseColor.a=smoothstep(.10,.75,vA+(n3-.5)*.9);'}));m.receiveShadow=true;scene.add(m)}}
  {const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#f2f0e8';x.fillRect(0,0,128,64);x.fillStyle='#1b1c1e';for(const[a,b]of[[8,32],[34,14],[34,50],[60,32],[86,14],[86,50],[112,32],[60,4],[60,62]]){x.beginPath();for(let i=0;i<5;i++)x.lineTo(a+Math.cos(i*1.257)*8,b+Math.sin(i*1.257)*6);x.fill()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;ball=new T.Mesh(new T.SphereGeometry(.12,18,12),patch(new T.MeshStandardMaterial({map:t,roughness:.6}),{}));ball.castShadow=true;ball.visible=false;ball.frustumCulled=false;scene.add(ball)}}
 // ---------- when ----------
-const day=()=>env.night<.5,ON={wash:day,park:()=>true,joint:()=>env.night>.5||env.time=='Golden hour',mosque:()=>env.day=='Friday'&&env.time=='Afternoon',church:()=>env.day=='Sunday'&&env.time=='Morning',ball:day};
+const day=()=>env.night<.5,ON={wash:day,park:()=>true,joint:()=>env.night>.5||env.time=='Golden hour',mosque:()=>env.day=='Friday'&&env.time=='Afternoon',church:()=>env.day=='Sunday'&&env.time=='Morning',ball:day,clean:day};
 export const isOn=v=>ON[v.k]();const SHOW=v=>v.k=='mosque'||v.k=='church'?isOn(v):true;
 // ---------- who, and what they do. A person: where (u,v), facing (du,dv), outfit, and act(a,dt) ----------
 const to=(a,pose,w=1,dt=1)=>{a.pose=pose;a.pw=w>a.pw?Math.min(w,a.pw+dt*3.5):Math.max(w,a.pw-dt*3.5)},swing=(a,row,f)=>{a.pose=row+.5+.5*Math.sin(f)};
@@ -114,7 +114,16 @@ const along=(L,t)=>{let i=0;while(i<L.length-2&&L[i+1][0]<t)i++;const[a,x]=L[i],
 let clock=0;
 const still=a=>to(a,a.pose,0,a.dt),sit=(q=0)=>a=>{const e=Math.sin(clock*.55+a.id*2.1);a.pw=1;a.pose=q&&e>.55?POSE.eat:q&&e>.35?POSE.seat+(e-.35)/.2:POSE.seat},call=say=>a=>{const c=(clock+a.id*1.7)%7;to(a,a.pose,c<4?1:0,a.dt);if(a.pw>.02)swing(a,POSE.call,clock*6+a.id);a.say=say};
 const step=(L,sp=1.1,wait=2)=>a=>{a.w??=0;a.i??=0;if(a.hold>0){a.hold-=a.dt;walkTo(a,a.x,a.z,a.dt);return}const[u,b]=L[a.i%L.length],x=wx(a.v,u,b),z=wz(a.v,u,b),d=Math.hypot(x-a.x,z-a.z);if(d<.15){a.i++;a.hold=wait*(.5+Rr());return}const k=Math.min(1,sp*a.dt/d);walkTo(a,a.x+(x-a.x)*k,a.z+(z-a.z)*k,a.dt)};
+// sweeping: slow steps along the kerb, the broom going from side to side in front
+const sweep=(u0,u1,b,sp=.22)=>a=>{const v=a.v,m=(u0+u1)/2,w=(u1-u0)/2,t=clock*sp/Math.max(.4,w)+a.id,u=m+w*Math.sin(t),d=Math.cos(t)>0?1:-1,f=clock*3.1+a.id;walkTo(a,wx(v,u,b),wz(v,u,b),a.dt,face(v,d*.5,-.8));a.i=0;a.pw=1;swing(a,POSE.scrub,f);
+ const s=Math.sin(a.hd),c=Math.cos(a.hd),o=.22*Math.sin(f);held.push({k:'broom',x:a.x+s*1.16+c*o,z:a.z+c*1.16-s*o,h:a.hd,t:-.42,r:o*.5});if(Rr()<a.dt*1.6)puffs.push({x:a.x+s*1.2,y:a.y+.06,z:a.z+c*1.2,dust:1})};
+// carrying bags from the heap to the back of the truck
+const carry=(from,to_)=>a=>{const full=a.i%2==1;step([from,to_],1.05,1.5)(a);if(a.i===undefined)return;const s=Math.sin(a.hd),c=Math.cos(a.hd);if(a.hold>0&&a.i%2==1){a.pw=Math.min(1,a.pw+a.dt*4);a.pose=POSE.bow}else if(full){a.pw=1;a.pose=POSE.scrub+.5;held.push({k:'bags1',x:a.x+s*.40,y:a.y+.72,z:a.z+c*.40,h:a.hd,t:0})}else to(a,a.pose,0,a.dt)};
 const CREW={
+ clean(v){const L=[],add=(u,b,du,dv,fit,act,o)=>L.push({u,b,du,dv,fit,act,top:'#f0641a',...o}),d=v.dir,e=v.L;
+  add(-d*(e+.6),v.kerb+.7,0,-1,'capboy',sweep(-d*(e+2.4)-.8,-d*(e+2.4)+.8,v.kerb+.9),{say:'clean'});add(0,v.kerb+1.9,0,-1,'tee',sweep(-e*.6,e*.6,v.kerb+1.9));
+  add(d*e*.4,v.kerb+1.3,d,0,'capboy',carry([d*e*.45,v.kerb+1.35],[d*(e+1.5),v.kerb+.1]));add(d*e*.2,-1.9,d,0,'tee',carry([d*e*.35,-1.75],[d*(e+1.5),v.kerb-.5]));
+  add(-d*(e+5.2),v.kerb+.5,-d,.25,'capboy',call('clean'),{say:'clean'});add(d*(e+.6),-2.3,-d,.2,'office',still,{say:'clean',top:'#e8d21a'});return L},
  wash(v){const L=[],add=(u,b,du,dv,fit,act,o)=>L.push({u,b,du,dv,fit,act,...o}),scrub=a=>{a.pw=1;swing(a,POSE.scrub,clock*5.2+a.id)};
   add(-1.85,-3.6,1,0,'tee',scrub);add(4.85,-4.8,-1,0,'capboy',scrub);add(.85,-5.2,-1,0,'tee',scrub);add(1.55,-3.2,1,-.2,'capboy',a=>{a.pw=1;a.pose=POSE.spray;a.hd=a.hd0+Math.sin(clock*.8)*.5;a.spray=true});add(-3.55,2.2,1,0,'tee',scrub);
   add(-5.5,6.9,.2,1,'capboy',call('wash'),{say:'wash'});add(8.4,3.2,Math.sin(-1.9),Math.cos(-1.9),'office',sit());add(8.9,4.6,Math.sin(-1.9),Math.cos(-1.9),'lady',sit());return L},
@@ -166,12 +175,12 @@ function game(v,dt,P){const g=v.g,L=v.crew_.filter(a=>a.team!==undefined);if(!L.
  const x=wx(v,g.u,g.v),z=wz(v,g.u,g.v);if(ball){ball.visible=true;const dx=x-ball.position.x,dz=z-ball.position.z,m=Math.hypot(dx,dz);ball.position.set(x,height(x,z)+.05+g.h,z);if(m>1e-4&&m<2)ball.quaternion.premultiply(q_.setFromAxisAngle(ax_.set(dz/m,0,-dx/m),m/.12))}}
 const q_=new T.Quaternion,ax_=new T.Vector3;
 // ---------- every frame ----------
-export const music={kind:null,d:1e9,x:0,z:0},puffs=[],kicks=[],goals=[],smokes=[];let beat=0,tick=0,few=false;
+export const music={kind:null,d:1e9,x:0,z:0},puffs=[],kicks=[],goals=[],smokes=[],held=[];/* held: brooms and bags in the hands of the street cleaners, drawn by waste.js */let beat=0,tick=0,few=false;
 export const setFew=v=>{few=v};
 function enter(v,n){v.few=few;v.crew_=[];const L=CREW[v.k](v);for(const s of L){if(n--<=0)break;const a=cast.find(a=>!a.on);if(!a)break;Object.assign(a,{on:true,v,act:s.act,team:s.team,num:s.num,home:s.home,lag:s.lag||0,say:s.say||null,talk:3+Rr()*5,x:wx(v,s.u,s.b),z:wz(v,s.u,s.b),hd:face(v,s.du,s.dv),h:(s.h||.95+Rr()*.09),ph:Rr(),rp:Rr(),st:1,run:0,pw:0,pose:POSE.stand,yaw:0,fear:0,shove:0,vx:0,vz:0,i:undefined,w:undefined,hold:0,kt:9,sp:0,mu:0,mv:0,spray:false,calm:false,chase:false,watch:0});a.hd0=a.hd;a.lift=(v.pad?.06:0)+(s.lift||0);a.y=a.y0=(s.act===player?footY(a.x,a.z):height(a.x,a.z)+a.lift);dressCast(a,s.fit,s.top);v.crew_.push(a)}}
 function gone(v){for(const a of v.crew_||[])a.on=false;v.crew_=null;if(v.k=='ball'&&ball)ball.visible=false}
 export function clearVenues(){for(const v of venues)if(v.crew_)gone(v)}
-export function updateVenues(dt,P,show,sync,C=P,alt=0){clock+=dt;beat=sync??beat+dt*1.85;smokes.length=0;puffs.length=0;kicks.length=0;goals.length=0;music.kind=null;music.d=1e9;
+export function updateVenues(dt,P,show,sync,C=P,alt=0){clock+=dt;beat=sync??beat+dt*1.85;smokes.length=0;held.length=0;puffs.length=0;kicks.length=0;goals.length=0;music.kind=null;music.d=1e9;
  for(const[v,m]of parts)m.visible=alt<700&&SHOW(v)&&Math.hypot(v.x-C.x,v.z-C.z)<(few?240:420);if(!show){clearVenues();return}
  if((tick-=dt)<=0){tick=.4;const A=venues.map(v=>[Math.hypot(v.x-P.x,v.z-P.z),v]).filter(([d,v])=>d<(v.crew_?150:122)&&isOn(v)).sort((a,b)=>a[0]-b[0]);for(const v of venues)if(v.crew_&&!A.some(q=>q[1]===v))gone(v);for(const[,v]of A)if(!v.crew_)enter(v,cast.length)}
  for(const l of glow)l.intensity=0;let nearBall=null;for(const v of venues){const d=Math.hypot(v.x-P.x,v.z-P.z);if((v.k=='joint'||v.k=='church')&&d<150&&isOn(v)&&d<music.d){music.kind=v.k;music.d=d;const u=v.k=='joint'?9.6:0,b=v.k=='joint'?-5.6:4;music.x=wx(v,u,b);music.z=wz(v,u,b);if(v.k=='joint'&&env.night>.5){glow[0].position.set(wx(v,-2.5,.5),v.y+3.9,wz(v,-2.5,.5));glow[0].intensity=46;if(glow[1]){glow[1].position.set(wx(v,6.4,-1),v.y+3.8,wz(v,6.4,-1));glow[1].intensity=30+9*Math.cos(beat*Math.PI);glow[1].color.setHSL((beat*.03)%1,.75,.62)}}}

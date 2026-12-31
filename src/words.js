@@ -20,6 +20,7 @@ export const WORDS={
  v_wash:['Car wash! Bike sef we dey wash!','Bring your bike make I wash am!','One bike na 300, e go shine!','See dust for your tyre!'],
  v_park:['Wuse, Berger! One chance!','Nyanya, Mararaba! Enter with your change!','Kubwa! Kubwa! E remain one!','Area 1, Garki! One more person!','Lugbe, airport road! We dey move now!','Hold your change o! I no get change!','Two in front, two at the back!'],
  v_one:['One chance! One chance!','E remain one person!','Berger, Wuse, enter!','Conductor, I dey drop for bus stop!','Owa o! Driver, stop!','Check the bus well before you enter o!'],
+ v_clean:['Slow down abeg, we dey work!','Oga, use the other side!','Na so so dirty for this road o.','Carry your dirt go the bin, no throw am for road!','We go clean am finish today.'],
  v_ticket:['Which side you dey go?','Buy ticket here before you enter.','Nyanya bus never full.'],
  v_hawk:['Gala! La Casera! Cold water!','Buy plantain chips for road!','Handkerchief, 200!'],
  v_suya:['Suya with yaji, make I wrap am?','Beef, chicken, kidney. Which one?'],
@@ -44,4 +45,4 @@ export const WORDS={
  driver:['Oga, commot for road!','Shift small, abeg!','You dey block road o!','Please, move to the side!','Clear road, abeg!'],
  help:['Oya, reverse small!','You, move! You, wait!','Come, come, come. Stop!','Shift small, make e pass!','Easy, easy. One by one!']};
 // groups that only men say: bus conductors, drivers, the car wash boys and the football teams
-export const MEN=['v_wash','v_park','v_one','v_ball','goal','driver','v_friday','v_suya','cop_stop','cop_ask','cop_ok','cop_bike','cop_hit','cop_patrol'];
+export const MEN=['v_wash','v_clean','v_park','v_one','v_ball','goal','driver','v_friday','v_suya','cop_stop','cop_ask','cop_ok','cop_bike','cop_hit','cop_patrol'];

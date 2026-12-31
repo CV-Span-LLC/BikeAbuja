@@ -18,7 +18,7 @@ vec3 hor=mix(vec3(.60,.50,.46),vec3(1.10,.62,.30),pow(s,3.)),mid=vec3(.36,.44,.5
 `;
 export async function start(cv,o){
  if(o.base)setBase(o.base);const mapFile=bytes('data/opening.bin');let W=o.w,H=o.h,dpr=Math.min(o.dpr||1,o.light?1:o.phone?1.35:1.6);
- const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.04;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
+ const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.debug.checkShaderErrors=!!import.meta.env?.DEV;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.04;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
  const S=new T.Scene,cam=new T.PerspectiveCamera(40,1,.25,9000),time={value:0},sunU={value:SUN},go=new T.Object3D,rnd=rng(11);
  const fit=()=>{R.setPixelRatio(dpr);R.setSize(W,H,false)};fit();
  // haze takes its colour from the sky behind it, so far things melt into the light

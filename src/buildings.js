@@ -1,10 +1,13 @@
+import{long,rest}from'./rest.js';
+import{List,index}from'./list.js';
 import * as T from 'three';
 import{W,height,rng,inside}from'./world.js';
 import{patch,U}from'./ground.js';
-export class Mesher{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.s=[];this.i=[]}
+import{LIGHT}from'./light.js';
+export class Mesher{constructor(){this.p=new List(Float32Array);this.n=new List(Int8Array);this.c=new List(Uint8Array);this.u=new List(Float32Array);this.s=new List(Uint8Array);this.i=new List(Uint32Array)}
  quad(a,b,c,d,n,uv,col,st){const k=this.p.length/3;for(const v of[a,b,c,d]){this.p.push(v[0],v[1],v[2]);this.n.push(n[0]*127,n[1]*127,n[2]*127);this.c.push(col[0],col[1],col[2]);this.s.push(st[0],st[1],st[2],st[3]||0)}for(const v of uv)this.u.push(v[0],v[1]);this.i.push(k,k+1,k+2,k,k+2,k+3)}
  tri(a,b,c,n,uv,col,st){const k=this.p.length/3;for(const v of[a,b,c]){this.p.push(v[0],v[1],v[2]);this.n.push(n[0]*127,n[1]*127,n[2]*127);this.c.push(col[0],col[1],col[2]);this.s.push(st[0],st[1],st[2],st[3]||0)}for(const v of uv)this.u.push(v[0],v[1]);this.i.push(k,k+1,k+2)}
- mesh(mat){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(this.n),3,true));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(this.c),3,true));g.setAttribute('aU',new T.Float32BufferAttribute(this.u,2));g.setAttribute('aS',new T.BufferAttribute(new Uint8Array(this.s),4,false));g.setIndex(this.i);this.p=this.n=this.c=this.u=this.s=this.i=null;const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m}}
+ mesh(mat){const g=new T.BufferGeometry(),n=this.p.length/3,A=(l,s,k)=>new T.BufferAttribute(l.done(),s,k);g.setAttribute('position',A(this.p,3,false));g.setAttribute('normal',A(this.n,3,true));g.setAttribute('color',A(this.c,3,true));g.setAttribute('aU',A(this.u,2,false));g.setAttribute('aS',A(this.s,4,false));g.setIndex(new T.BufferAttribute(index(this.i,n),1));this.p=this.n=this.c=this.u=this.s=this.i=null;const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m}}
 // linear 0-255 colours
 const L=h=>{const c=new T.Color(h);return[c.r*255,c.g*255,c.b*255]};
 const WALL=['#e9dfc8','#efe9dc','#d9c6a0','#e6d2ae','#f3f0e8','#d8cdbb','#cdb891','#e8c9a5','#d7dcd6','#c9b7a0','#e2b98f','#dfe3df'].map(L);
@@ -23,7 +26,7 @@ export function makeFacade(){facade=patch(new T.MeshStandardMaterial({vertexColo
    else{c=mix(c,wl*.45,step(h,.32)*step(.15,fract(a*.45+r))*.8);float e=step(abs(fract(a*.5+r*3.)-.5),.17)*step(abs(h-.60),.10);c=mix(c,vec3(.10,.13,.18)+.25*h11(floor(a*.5+r*3.)+k),e);}}
   return c*deep;}
  float bx(vec2 p,vec2 a,vec2 b,vec2 w){vec2 s=smoothstep(a-w,a+w,p)*(1.-smoothstep(b-w,b+w,p));return s.x*s.y;}`,
- col:`float st=floor(vS.x+.5),sd=vS.y;vec3 wc=diffuseColor.rgb;vec3 wn=wN(),wt=wallT(wn);bool fl=abs(wn.y)>.6;vec2 wu=fl?vW.xz/3.4:vec2(dot(vW,wt),-vW.y)/3.4;float k1=pk(wu),wl=st>4.5&&st<5.5?8.:7.;vec3 pa=phA(wl,wu,k1),pn=phN(wl,wu,k1);if(!(st>3.5&&st<4.5)){wc*=mix(vec3(dot(pa,vec3(.333))),pa,.5);gN=fl?vec3(pn.x,0.,-pn.y):wt*pn.x+vec3(0.,pn.y,0.);gR=mix(pn.z,.9,.5);}else gR=.62;float dC=length(vW-cameraPosition);
+ col:`float st=floor(vS.x+.5),sd=vS.y;vec3 wc=diffuseColor.rgb;vec3 wn=wN(),wt=wallT(wn);bool fl=abs(wn.y)>.6;vec2 wu=fl?vW.xz/3.4:vec2(dot(vW,wt),-vW.y)/3.4;float k1=pk(wu),wl=st>4.5&&st<5.5?8.:7.;${LIGHT?'':`bool rf=st>3.5&&st<4.5;float hk=h11(sd*1.93+2.);bool tile=rf&&wc.r>wc.b*1.75&&hk<.72,iron=rf&&!tile&&hk<.45;if(tile||iron){wu=vec2(vU.x,-vU.y)/(tile?2.6:2.1);wl=tile?12.:11.;k1=0.;}else if((st<.5||st>2.5&&st<3.5||st>7.5&&st<8.5)&&hk<.42)wl=13.;`}vec3 pa=phA(wl,wu,k1);${LIGHT?'':'if(wl>12.5)pa=mix(phA(7.,wu,k1),pa,.32);'}vec3 pn=phN(wl,wu,k1);if(!(st>3.5&&st<4.5)){wc*=mix(vec3(dot(pa,vec3(.333))),pa,.5);gN=fl?vec3(pn.x,0.,-pn.y):wt*pn.x+vec3(0.,pn.y,0.);gR=mix(pn.z,.9,.5);}else gR=.62;float dC=length(vW-cameraPosition);
  vec4 nA=texture2D(uNoise,vec2(vW.x+vW.z,vW.y)*.031),nB=texture2D(uNoise,vec2(vW.x-vW.z,vW.y*1.4)*.27);
  if(st<4.){float hB=vS.z*.5,fh=st==2.?3.5:3.4;vec2 c=vec2(vU.x,max(vU.y,0.)/fh);vec2 id=floor(c),f=c-id,w=clamp(fwidth(c)*.75,.004,1.);float fl=max(1.,floor((hB-.2)/fh+.2));
   float ok=step(-.01,vU.x)*step(id.y,fl-.5)*step(0.,vU.y);float k=smoothstep(.22,.9,max(w.x,w.y));float r=h21(id+sd*7.3),r2=h21(id*1.7+sd*3.1);
@@ -51,7 +54,9 @@ export function makeFacade(){facade=patch(new T.MeshStandardMaterial({vertexColo
   wc*=mix(1.,.80+.28*nA.r,.9);{float pe=smoothstep(.70,.78,nB.r*.38+nA.b*.62)*(1.-win)*step(st,1.5)*(1.-rev);wc=mix(wc,vec3(.40,.37,.33)*pa*(.8+.3*nB.g),pe*.32);float ao=.70+.30*smoothstep(0.,1.6,vU.y);wc*=ao;}
   float gr=smoothstep(1.3,0.,vU.y+nB.g*.9-.3)*(1.-win);wc=mix(wc,vec3(.36,.19,.10),gr*.45);
   wc*=1.-.30*smoothstep(.62,.80,texture2D(uNoise,vec2(vU.x*.19+sd,vU.y*.012)).b)*smoothstep(hB-6.,hB,vU.y);
- }else if(st<5.){ // long-span aluminium roof sheet
+ }${LIGHT?'':`else if(tile||iron){ // clay tiles, or old corrugated iron with rust along the laps
+  vec3 sl=cross(wn,wt);if(sl.y<0.)sl=-sl;gN=(wt*pn.x+sl*pn.y)*(tile?1.35:1.6);gR=pn.z;float lp=dot(pa,vec3(.333));wc*=tile?mix(vec3(lp),pa,.45)*1.25:mix(vec3(lp),pa,.35)*1.35;wc*=.74+.46*nA.r;if(iron){wc=mix(wc,vec3(.24,.10,.045)*(.7+.5*lp),smoothstep(.55,.80,nB.g*.6+nA.b*.5)*.75);metalR=.05;}else wc=mix(wc,vec3(.07,.075,.05),smoothstep(.60,.85,nB.g*.6+nA.b*.5)*.45);
+ }`}else if(st<5.){ // long-span aluminium roof sheet
   float w=fwidth(vU.x*3.);float rb=abs(fract(vU.x*3.)-.5)*2.;wc*=mix(mix(.72,1.12,smoothstep(.0,.5,rb)),1.,smoothstep(.25,.9,w));float rx=(fract(vU.x*3.)-.5)*2.;gN+=wt*sin(rx*3.14159)*.8*(1.-smoothstep(.2,.8,w));wc=wc*1.55+.015;wc*=.72+.5*nA.r;wc=mix(wc,vec3(.25,.12,.06),smoothstep(.62,.85,nB.g)*.25);metalR=.08;
  }else if(st<6.){ // flat concrete roof
   wc=mix(vec3(.50,.47,.43),vec3(.32,.30,.28),nA.g)*(.8+.35*nB.r)*pa;
@@ -77,9 +82,9 @@ export function hip(M,o,y,col,seed,pitch=.52,over=.65){const a=o.a+over,b=o.b+ov
  const fa=[70,64,56];for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4],d=.28,lq=Math.hypot(q[0]-p[0],q[2]-p[2]);M.quad([p[0],y-d,p[2]],[q[0],y-d,q[2]],[q[0],y+.03,q[2]],[p[0],y+.03,p[2]],[(q[2]-p[2])/-lq,0,(q[0]-p[0])/lq],[[0,0],[0,0],[0,0],[0,0]],fa,[7,seed,0])}
  M.quad(c[0],c[1],c[2],c[3],[0,-1,0],[[0,0],[0,0],[0,0],[0,0]],fa,[7,seed,0])}
 export const farBlocks=[];
-export function makeBuildings(scene){
+export async function makeBuildings(scene){
  const CH=500,ch=new Map(),fc=new Map(),get=(m,x,z)=>{const k=Math.floor(x/CH)+','+Math.floor(z/CH);let c=m.get(k);if(!c)m.set(k,c=new Mesher);return c},tanks=[],R=rng(11);
- for(const b of W.blds){const M=get(ch,b.x,b.z),seed=(b.id*37)%251;(M.mark||=[]).push([M.i.length,b.h]);let lo=1e9,av=0;for(const q of b.p){const y=height(q[0],q[1]);lo=Math.min(lo,y);av+=y/b.p.length}const y0=av,A=parea(b.p),o=obb(b.p);b.y=y0;b.o=o;if(b.own)continue;
+ for(const b of W.blds){if(long())await rest();const M=get(ch,b.x,b.z),seed=(b.id*37)%251;(M.mark||=[]).push([M.i.length,b.h]);let lo=1e9,av=0;for(const q of b.p){const y=height(q[0],q[1]);lo=Math.min(lo,y);av+=y/b.p.length}const y0=av,A=parea(b.p),o=obb(b.p);b.y=y0;b.o=o;if(b.own)continue;
   const w=b.st==0||b.st==3?WALL[seed%WALL.length]:OFF[seed%OFF.length],rc=ROOF[(seed*7+((b.x/260|0)*3+(b.z/260|0)*5&7))%ROOF.length],hipd=A/o.A>.6&&o.b<11&&b.h<11.5&&(b.st!=3||A<100)&&A<900;
   if(hipd){b.hip=true;extrude(M,b.p,y0,b.h,w,b.st,seed,0,y0-lo+1);hip(M,o,y0+b.h,rc,seed,.42+R()*.25)}
   else{extrude(M,b.p,y0,b.h,w,b.st,seed,b.h>5?.9:.35,y0-lo+1);
@@ -89,7 +94,7 @@ export function makeBuildings(scene){
  for(const f of W.fences){const M=get(fc,f[0],f[1]),[x0,z0,x1,z1]=f,l=Math.hypot(x1-x0,z1-z0),nx=-(z1-z0)/l,nz=(x1-x0)/l,s=((x0*7+z0*13)%251+251)%251|0,c=f.c||WALL[s%WALL.length],a=height(x0,z0),b=height(x1,z1),h=f.h||2.35,t=.12,q=(k,y,e)=>k?[x1+nx*t*e,b+y,z1+nz*t*e]:[x0+nx*t*e,a+y,z0+nz*t*e],S=[8,s,0];
   for(const e of[1,-1])M.quad(q(0,-1,e),q(1,-1,e),q(1,h,e),q(0,h,e),[nx*e,0,nz*e],[[0,-1],[l,-1],[l,h],[0,h]],c,S);M.quad(q(0,h,1),q(1,h,1),q(1,h,-1),q(0,h,-1),[0,1,0],[[0,h],[l,h],[l,h],[0,h]],c,S)}
  // tall buildings first in every block, so that a block far away can be drawn without its low houses
- for(const m of ch.values()){const a=m.mark.map(([s,h],i)=>[s,m.mark[i+1]?.[0]??m.i.length,h]),t=a.filter(q=>q[2]>=9),ix=[];for(const[s,e]of[...t,...a.filter(q=>q[2]<9)])for(let k=s;k<e;k++)ix.push(m.i[k]);const n=t.reduce((u,q)=>u+q[1]-q[0],0);m.i=ix;const k=m.mesh(facade);k.geometry.computeBoundingSphere();k.tall=n;scene.add(k);farBlocks.push(k)}const fences=[];for(const m of fc.values()){const k=m.mesh(facade);k.geometry.computeBoundingSphere();scene.add(k);fences.push(k)}
+ for(const m of ch.values()){const a=m.mark.map(([s,h],i)=>[s,m.mark[i+1]?.[0]??m.i.length,h]),t=a.filter(q=>q[2]>=9),all=m.i.done(),ix=new Uint32Array(all.length);let at=0;for(const[s,e]of[...t,...a.filter(q=>q[2]<9)]){ix.set(all.subarray(s,e),at);at+=e-s}const n=t.reduce((u,q)=>u+q[1]-q[0],0);m.i=ix;const k=m.mesh(facade);k.geometry.computeBoundingSphere();k.tall=n;scene.add(k);farBlocks.push(k)}const fences=[];for(const m of fc.values()){const k=m.mesh(facade);k.geometry.computeBoundingSphere();scene.add(k);fences.push(k)}
  // black overhead water tanks
  const tg=new T.CylinderGeometry(.62,.66,1.25,10).translate(0,.62,0),lg=new T.BoxGeometry(1.1,1,1.1).translate(0,.5,0),o=new T.Object3D(),tm=new T.InstancedMesh(tg,new T.MeshStandardMaterial({color:0x14161a,roughness:.55}),tanks.length),lm=new T.InstancedMesh(lg,new T.MeshStandardMaterial({color:0x6d675f,roughness:.9}),tanks.length);
  tanks.forEach((t,i)=>{o.position.set(t[0],t[1],t[2]);o.scale.set(.8,t[3],.8);o.updateMatrix();lm.setMatrixAt(i,o.matrix);o.position.y+=t[3];o.scale.set(1.2,1.2,1.2);o.updateMatrix();tm.setMatrixAt(i,o.matrix)});for(const m of[tm,lm]){m.frustumCulled=false;m.castShadow=true;scene.add(m)}

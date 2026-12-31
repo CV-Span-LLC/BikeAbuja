@@ -56,7 +56,8 @@ const GOV=/minist|commission|bank|secretariat|federal|embassy|high commission|co
 // Working all this out takes seconds, so tools/make_fences.mjs does it once and the game reads the result. After a change to the map, to
 // places.js, venues.js or to the rules here, run that tool again.
 export const MARKS=[['Abuja National Mosque',36],['National Assembly Service Commission',20]];
-let PLAN=null;export async function loadSecure(){try{PLAN=await(await fetch('./data/fences.json',{cache:'no-cache'})).json()}catch(e){console.warn('no fences',e)}}
+import{json}from'./file.js';
+let PLAN=null;export async function loadSecure(){try{PLAN=await json('./data/fences.json')}catch(e){console.warn('no fences',e)}}
 const r1=v=>Math.round(v*10)/10,r3=v=>Math.round(v*1e3)/1e3;
 export const packSecure=()=>({lines:lines.map(l=>[...l.p[0].map(r1),...l.p.at(-1).map(r1),l.s,l.c,IRON.indexOf(l.iron)]),gates:gates.map(g=>[r1(g.x),r1(g.z),r3(g.nx),r3(g.nz),r1(g.w),r1(g.d),g.home?1:0,g.col,g.home?HOME.indexOf(g.iron):IRON.indexOf(g.iron),g.home?g.k:g.big?1:0,r1(g.m||0),g.b?.id??-1]),yards:yards.filter(y=>y.g).map(y=>[...y.p.flat().map(r1),gates.indexOf(y.g)])});
 const HOME=['#1d2023','#4b2a1c','#23402f','#23375c','#e4e1d8','#7a1f1a'];
@@ -110,7 +111,7 @@ function drawGate(k,o,g){const y=g.y??=Math.max(height(g.x,g.z),height(g.x+g.cx*
  // the plate with the name, for the buildings that have a sign of their own
  const n=g.sign&&uv.o?.[g.sign];if(n){const l=Math.min(6.5,n.a*.62),x=-(g.hut||1)*(w/2+pw+.3+l/2+.4);k.box(l+.5,1.5,.34,c,x,1.75,.12);k.box(l+.7,.12,.5,cap,x,2.55,.12);k.pic(l,l/n.a,n.uv,x,1.85,.31,0,.35)}}
 const mesh=(g,m,cast)=>{g.computeBoundingSphere();const q=new T.Mesh(g,m);q.castShadow=cast;q.receiveShadow=true;q.matrixAutoUpdate=false;scene.add(q);return q};
-function build(c){const k=new Kit,o=Rail();for(const l of c.lines)drawLine(k,o,l);for(const g of c.gates)drawGate(k,o,g);c.m=[];if(k.P.length)c.m.push(mesh(k.geo(),solid,true));if(o.P.length){const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(o.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(o.N,3));g.setAttribute('color',new T.Float32BufferAttribute(o.C,3));g.setAttribute('aR',new T.Float32BufferAttribute(o.R,4));const q=mesh(g,rail,false);q.renderOrder=2;c.m.push(q)}live.push(c)}
+function build(c){const k=new Kit,o=Rail();for(const l of c.lines)drawLine(k,o,l);for(const g of c.gates)drawGate(k,o,g);c.m=[];if(k.n)c.m.push(mesh(k.geo(),solid,true));if(o.P.length){const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(o.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(o.N,3));g.setAttribute('color',new T.Float32BufferAttribute(o.C,3));g.setAttribute('aR',new T.Float32BufferAttribute(o.R,4));const q=mesh(g,rail,false);q.renderOrder=2;c.m.push(q)}live.push(c)}
 const drop=c=>{for(const m of c.m){scene.remove(m);m.geometry.dispose()}c.m=null};
 export function makeSecure(e){({scene,solid,uv}=e);far=e.phone?150:240;rail=railMat();const R=rng(515);for(const q of e.offices||[]){const y=yards.find(y=>y.b===q.b);if(y&&!y.g.sign&&uv.o?.[q.k]?.a)y.g.sign=q.k}
  for(const g of gates){if(g.home)continue;const a=Math.atan2(g.nx,g.nz),P=(u,v)=>({x:g.x+g.cx*u+g.nx*v,z:g.z+g.cz*u+g.nz*v}),s=g.hut||1;

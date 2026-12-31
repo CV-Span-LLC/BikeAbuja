@@ -7,6 +7,6 @@ export const KEYS = [
   [['M'], 'City map'], [['P'], 'Photo'], [['T'], 'Change the time of day'], [['Esc'], 'Pause']
 ]
 export const TOUCH = [
-  ['up', 'Hold to pedal. Let go to coast'], ['left', 'Hold to steer left'], ['right', 'Hold to steer right'], ['fast', 'Hold to sprint'],
-  ['down', 'Hold to brake. Keep holding to go backwards'], ['Hop', 'Hop'], ['bell', 'Ring the bell'], ['Drag', 'Look round'], ['Map', 'Tap the small map to open the city map']
+  ['up', 'Push the joystick up to pedal. Let go to coast'], ['fast', 'Push past the ring to sprint'], ['left', 'Lean the joystick left or right to steer'],
+  ['down', 'Pull down to brake. Keep holding to go backwards'], ['Tap', 'Tap the road to hop'], ['Drag', 'Drag the view to look round'], ['bell', 'Ring the bell'], ['Map', 'Tap the small map to open the city map']
 ]

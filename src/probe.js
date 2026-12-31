@@ -29,7 +29,7 @@ export function mirror(m){const f=m.onBeforeCompile,k=m.customProgramCacheKey;m.
 export function makeProbe(R,scene,phone){
  const rt=new T.WebGLCubeRenderTarget(phone?64:128,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),cc=new T.CubeCamera(.4,phone?500:1200,rt);
  let hide=null,i=0,n=0,full=false,on=true,px=1e9,pz=0,wait=0;cc.coordinateSystem=R.coordinateSystem;cc.updateCoordinateSystem();un.uNearT.value=rt.texture;
- const side=()=>{if(!hide){hide=[];scene.traverse(o=>{if(o.material&&[].concat(o.material).some(m=>m.defines?.NEAR_ENV))hide.push(o)})}
+ const side=()=>{if(!hide||!i){hide=[];/* looked up afresh each round: cars get their real bodies, and with them a mirroring paint, well after the start */scene.traverse(o=>{if(o.material&&[].concat(o.material).some(m=>m.defines?.NEAR_ENV))hide.push(o)})}
   const was=hide.map(o=>o.visible),au=R.shadowMap.autoUpdate,t0=R.getRenderTarget();hide.forEach(o=>o.visible=false);R.shadowMap.autoUpdate=false;rt.texture.generateMipmaps=i==5;R.setRenderTarget(rt,i);R.clear();R.render(scene,cc.children[i]);R.setRenderTarget(t0);R.shadowMap.autoUpdate=au;hide.forEach((o,k)=>o.visible=was[k]);if(i==5)full=true;i=(i+1)%6};
  return{rt,fresh(){n=6;px=1e9},off(){on=false;un.uNearK.value=0},
   // also hides whatever the caller names (the rider's own bike)

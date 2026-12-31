@@ -5,8 +5,9 @@ import{W,height,roadsAt,inside}from'./world.js';
 import{Mesher,extrude,facade,obb,hip}from'./buildings.js';
 import{addPost}from'./posts.js';
 import{armsPicture}from'./gate.js';
-import{Kit,UP}from'./places.js';
+import{newKit,kitMesh,UP}from'./places.js';
 import{planMabushi,mabushiSigns,MODELS}from'./mabushi.js';
+import{FAMILIAR,familiarSigns,FAMILIAR_MODELS}from'./familiar.js';
 const L=h=>{const c=new T.Color(h);return[c.r*255,c.g*255,c.b*255]},cw=p=>{let s=0;p.forEach((a,i)=>{const b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]});return s>0?p.slice().reverse():p};
 // k: which model, p: a point inside the real footprint, h: height, more: other footprints that belong to it, to: a point the front looks at (else the nearest road)
 const LIST=[
@@ -23,9 +24,9 @@ export const offices=[];
 // where the nearest real road lies in front of each side; the front of a building is the side that has one closest
 function front(o,long){let best=null;for(const[ux,uz,a,b]of[[o.ux,o.uz,o.a,o.b],[-o.ux,-o.uz,o.a,o.b],[-o.uz,o.ux,o.b,o.a],[o.uz,-o.ux,o.b,o.a]]){const nx=-uz,nz=ux;if(long&&a<b)continue;let rd=130;for(let d=3;d<130;d+=2){if([-.5,0,.5].some(t=>roadsAt(o.x+nx*(b+d)+ux*a*t,o.z+nz*(b+d)+uz*a*t,0).some(h=>h.r.c>1&&h.off<1))){rd=d;break}}if(rd==130)for(let d=3;d<90;d+=2)if(roadsAt(o.x+nx*(b+d),o.z+nz*(b+d),0).some(h=>h.r.c>0&&h.off<1)){rd=d+30;break}const s=rd-a*.35;if(!best||s<best.s)best={s,rd,cx:ux,cz:uz,nx,nz,w:a*2,d:b*2}}return best}
 // before the city is built: take these footprints out of the ordinary buildings
-export function planOffices(){offices.length=0;for(const q of LIST){const at=([x,z])=>W.blds.filter(b=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&inside(b.p,x,z)).sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0],b=at(q.p);if(!b){console.warn('no outline for',q.n);continue}
+export function planOffices(){offices.length=0;for(const q of[...LIST,...FAMILIAR]){const at=([x,z])=>W.blds.filter(b=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&inside(b.p,x,z)).sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0],b=at(q.p);if(!b){console.warn('no outline for',q.n);continue}
   for(const m of q.more||[])for(const c of W.blds.filter(c=>c!==b&&inside(c.p,...m)))c.own=true;
-  b.own=true;b.name||=q.n;b.h=q.h;const o=obb(b.p);offices.push({...q,b,...front(o,q.long),x:o.x,z:o.z})}
+  b.own=true;if(FAMILIAR.includes(q))b.front=true;/* it carries its own name */b.name=q.full?q.n:b.name||q.n;b.h=q.h;const o=obb(b.p);offices.push({...q,b,...front(o,q.long),x:o.x,z:o.z})}
  offices.push(...planMabushi())}
 // ---------- signs ----------
 const FONT='Overpass,"Helvetica Neue",Arial,sans-serif';
@@ -33,7 +34,7 @@ export function officeSigns(A,uv){const S=uv.o={},sign=(k,b,f,s,px=.62,font='800
  sign('cbn','#d9d8d2','#10264a','CENTRAL BANK OF NIGERIA',.56,'700',3);sign('ceddi','#ddd2b6','#0b6b3a','Ceddi Plaza',.86,'italic 800');sign('ceddi2','#ddd2b6','#8f2a1e','Shopping & Entertainment',.5,'700');sign('spar','#d8201a','#ffffff','SPAR',.8);
  sign('yar','#e9e8e2','#1d5a4e','Shehu Musa Yar’Adua Centre',.56,'700');sign('silver','#c8202a','#ffffff','SILVERBIRD',.74,'900',2);sign('silver2','#efe6cf','#1f3f7a','Entertainment Centre',.56,'700');sign('icc','#8d8a82','#f3f1ea','INTERNATIONAL CONFERENCE CENTRE',.5,'700',2);
  sign('sec','#6b2a26','#f0e6d2','FEDERAL SECRETARIAT',.56,'700',2);sign('banex','#fbfaf5','#17469a','BANEX PLAZA',.82,'900',2);sign('hilton','#e4ddcb','#1b2c4d','Transcorp Hilton',.74,'600');sign('shop','#d8201a','#ffffff','SHOPRITE',.74,'900');
- mabushiSigns(A,S,sign);
+ mabushiSigns(A,S,sign);familiarSigns(A,S,sign);
  S.arms=A.cell(256,256,(c,w,h)=>{A.bg(c,w,h,'#d9d8d2');c.drawImage(armsPicture(),8,8,w-16,h-16)});S.arms2=A.cell(200,200,(c,w,h)=>{A.bg(c,w,h,'#cfccc2');c.drawImage(armsPicture(),6,6,w-12,h-12)});
  S.ph=[['#17469a','vivo'],['#0a7cc4','TECNO'],['#1a9a50','OPPO'],['#d8201a','itel']].map(([b,s])=>A.cell(300,64,(c,w,h)=>{A.bg(c,w,h,b);c.fillStyle='#fff';c.font=`800 46px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(s,w/2,h*.55)}));
  // the four bent squares of the mall's mark, simplified
@@ -88,7 +89,7 @@ const DEF={
  hilton({leg,k,F,S,edge,sign,o,y,wall}){extrude(F,o.poly,y,38,L('#e4ddcb'),7,34,1.3,o.below);edge((l,g)=>{k.box(l+.2,1.5,.7,'#efe9da',0,38.6,.2);if(l<18)return;const n=Math.round(l/3.7),s=l/n;for(let i=0;i<=n;i++)k.box(.42,32,1.0,'#ded6c2',-l/2+i*s,21,.45);for(let j=0;j<=10;j++)k.box(l,.62,1.05,'#efe9da',0,5+j*3.2,.45);k.with(3,.5,()=>{for(let i=0;i<n;i++)for(let j=0;j<10;j++)if((i*7+j*13)%11)k.box(s-.5,2.3,.08,(i+j)%4?'#2d3a40':'#4a4d48',-l/2+(i+.5)*s,6.75+j*3.2,.05)});k.with(3,.9,()=>k.box(l-2,3.4,.1,'#3a4242',0,2.2,.08))});
   const e=o.big;k.g=e.g;k.box(17,2.6,.3,'#e4ddcb',0,41.2,.3);sign('hilton',15,0,41.2,.47,1);for(const x of[-6.5,6.5])k.rod([x,39,.2],[x,40,.2],.09,'#666');k.box(26,1.1,13,'#efe9da',0,5.4,7.5);for(const x of[-11.5,-4,4,11.5])k.box(.9,7,.9,'#d9d1bd',x,1.5,13);k.with(0,.9,()=>k.box(24,.05,11,'#fff2d6',0,4.82,7.5));k.g=o.g}};
 export function buildOffices({scene,uv,solid,pad}){const S=uv.o;
- for(const q of offices){const b=q.b,F=new Mesher,k=new Kit,y=height(q.x,q.z),lo=Math.min(...b.p.map(p=>height(...p))),hi=Math.max(...b.p.map(p=>height(...p))),o=q,poly=cw(b.p);let Y=y;
+ for(const q of offices){const b=q.b,F=new Mesher,k=newKit(),y=height(q.x,q.z),lo=Math.min(...b.p.map(p=>height(...p))),hi=Math.max(...b.p.map(p=>height(...p))),o=q,poly=cw(b.p);let Y=y;
   o.poly=poly;o.posts=[];o.world=(u,v)=>[o.x+o.cx*u+o.nx*v,o.z+o.cz*u+o.nz*v];o.local=(x,z)=>{const a=x-o.x,c=z-o.z;return[a*o.cx+c*o.cz,a*o.nx+c*o.nz]};
   {let f=-1e9;for(let i=0;i<poly.length;i++){const a=o.local(...poly[i]),c=o.local(...poly[(i+1)%poly.length]);if(Math.min(a[0],c[0])<=1&&Math.max(a[0],c[0])>=-1){const t=Math.abs(c[0]-a[0])<.1?0:Math.min(1,Math.max(0,-a[0]/(c[0]-a[0])));f=Math.max(f,a[1]+(c[1]-a[1])*t)}}o.f=f>-1e8?f:o.d/2;const g=[];for(let i=-4;i<=4;i++)g.push(height(...o.world(i*o.w*.08,o.f+2)));Y=Math.max(...g)+.12;o.y=b.y=Y;o.below=Math.max(.5,Y-lo+1.2)}
   const M=(x,z,cx,cz,nx,nz)=>new T.Matrix4().makeBasis(new T.Vector3(cx,0,cz),UP,new T.Vector3(nx,0,nz)).setPosition(x,Y,z);o.g=k.g=M(o.x,o.z,o.cx,o.cz,o.nx,o.nz);
@@ -100,7 +101,7 @@ export function buildOffices({scene,uv,solid,pad}){const S=uv.o;
   const sign=(n,w,x,y,z,lit)=>k.pic(w,w/S[n].a,S[n].uv,x,y,z,0,lit),room=(n,a,c,h,z)=>{k.pic(c-a,h,uv.room[n],(a+c)/2,h/2+.12,z,0,.7,3);k.box(c-a+.2,.14,.3,'#3a3d40',(a+c)/2,h+.16,z)},leg=(x,z,top,w,c,round)=>{const b=height(...o.world(x,z))-Y-.4,h=top-b;round?k.cyl(w,h,c,x,b+h/2,z,0,0,w,14):k.box(w,h,w,c,x,b+h/2,z);o.posts.push([x,z,round?w+.08:w*.6])},bush=(a,c,z)=>{for(let x=a;x<c;x+=1.5)k.ball(.72,['#3d6b2a','#2f5a26','#4a7a33'][Math.abs(x*3|0)%3],x,height(...o.world(x,z))-Y+.35,z,.8,7)};
   {const e=Math.min(16,q.rd-5);if(e>3)pad({x:o.x,z:o.z,cx:o.cx,cz:o.cz,nx:o.nx,nz:o.nz,d:1e9},-o.w*.42,o.w*.42,o.f-2,o.f+e)}
   if(q.k=='term'){const a=o.x+3694,c=o.z+2947;o.t0=a*o.cx+c*o.cz;o.t1=a*o.nx+c*o.nz;pad({x:o.x,z:o.z,cx:o.cx,cz:o.cz,nx:o.nx,nz:o.nz,d:1e9},-48-o.t0,40-o.t0,-24-o.t1,54-o.t1)}
-  (MODELS[q.k]||DEF[q.k])({leg,b,k,F,S,uv,wall,edge,sign,room,bush,o,y:Y});
-  for(const[g,m]of[[F.p.length?F.mesh(facade):null,0],[new T.Mesh(k.geo(),solid),1]])if(g){g.geometry.computeBoundingSphere();g.castShadow=g.receiveShadow=true;g.matrixAutoUpdate=false;scene.add(g)}
+  (MODELS[q.k]||FAMILIAR_MODELS[q.k]||DEF[q.k])({leg,b,k,F,S,uv,wall,edge,sign,room,bush,o,y:Y});
+  for(const[g,m]of[[F.p.length?F.mesh(facade):null,0],[kitMesh(k,solid,700),1]])if(g){g.geometry.boundingSphere||g.geometry.computeBoundingSphere();g.castShadow=g.receiveShadow=true;g.matrixAutoUpdate=false;scene.add(g)}
   // columns and porches that stand clear of the outline can be bumped into
   for(const[u,v,r]of o.posts){const[x,z]=o.world(u,v);addPost(x,z,r,height(x,z),'thing')}}}

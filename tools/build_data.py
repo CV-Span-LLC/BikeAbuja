@@ -457,7 +457,7 @@ for _ in range(26000*(X1-X0)//10000):                                   # loose 
 open(O+'/trees.bin','wb').write(struct.pack('<I',len(TR))+b''.join(struct.pack('<hhBB',round((x-CX)*SC),round(z*SC),k,int(s*100)) for x,z,k,s in TR)); print('trees',len(TR))
 
 # ---------- the rest ----------
-areas=[dict(n='Three Arms Zone',p=[2300,-880])]+[dict(n=e['tags']['name'] if 'Business' in e['tags']['name'] else re.sub(' District$','',e['tags']['name']),p=[round(v) for v in xz(e['lat'],e['lon'])]) for e in els if e['type']=='node' and e['tags'].get('place') in('suburb','district')]
+areas=[dict(n='Three Arms Zone',p=[2300,-880]),dict(n='Area 1',p=[-2080,3230]),dict(n='Berger',p=[-4205,-810])]+[dict(n=e['tags']['name'] if 'Business' in e['tags']['name'] else re.sub(' District$','',e['tags']['name']),p=[round(v) for v in xz(e['lat'],e['lon'])]) for e in els if e['type']=='node' and e['tags'].get('place') in('suburb','district')]
 stad=[[[round(a,1),round(b_,1)] for a,b_ in simp(r,.5)] for e in els if e.get('id')==13989805 for r in rings(e)]
 json.dump(dict(base=round(BASE,2),lat0=LAT0,lon0=LON0,kx=KX,kz=KZ,box=[X0,X1,Z0,Z1],near=[near.shape[1],near.shape[0],20],far=[far.shape[1],far.shape[0],200,-16000,-11600],pos=[CX,SC],names=names,areas=areas,water=water,landmarks=lm,stadium=stad),open(O+'/city.json','w'),ensure_ascii=False,separators=(',',':'))
 for k,v in lm.items(): print(k,[ (len(r),[round(q) for q in cen(r)],round(abs(area(r)))) for r in v])

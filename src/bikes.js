@@ -25,7 +25,8 @@ const real={};export async function loadBikes(dir='./cars/'){await Promise.all([
 // where the okada rider, the keke driver and the keke passenger sit
 export const SEATS=()=>[real.okada?[0,.838,-.17]:[0,.89,-.25],real.keke?[0,.82,.22]:[0,.79,.02],real.keke?[.26,.823,-.64]:[.26,.85,-.66]];
 function model(k,low){const{b,h}=real[k];let at=real[k].o;const take=(A,n)=>{const v=new A(b.slice(at,at+n*A.BYTES_PER_ELEMENT));at+=Math.ceil(n*A.BYTES_PER_ELEMENT/4)*4;return v},col=h.parts.map(p=>new T.Color(p[0]));
- for(const[i,l]of h.lods.entries()){const n=l.n,P=take(Int16Array,n*3),N=take(Int8Array,n*3),K=take(Uint8Array,n),I=take(Uint16Array,l.i);if(i<(low?1:0))continue;const pos=new Float32Array(n*3),nor=new Float32Array(n*3),co=new Float32Array(n*3),aK=new Float32Array(n*4),aA=new Float32Array(n*4);
+ // counted by hand: Safari on iPhones loses its way in `of lods.entries()` here
+ for(let i=0;i<h.lods.length;i++){const l=h.lods[i],n=l.n,P=take(Int16Array,n*3),N=take(Int8Array,n*3),K=take(Uint8Array,n),I=take(Uint16Array,l.i);if(i<(low?1:0))continue;const pos=new Float32Array(n*3),nor=new Float32Array(n*3),co=new Float32Array(n*3),aK=new Float32Array(n*4),aA=new Float32Array(n*4);
   for(let j=0;j<n;j++){const p=h.parts[K[j]],c=col[K[j]];for(let q=0;q<3;q++){pos[j*3+q]=P[j*3+q]/8192;nor[j*3+q]=N[j*3+q]/127}co.set([c.r,c.g,c.b],j*3);aK.set(p.slice(1,5),j*4);aA.set(p.slice(5,9),j*4)}
   const g=new T.BufferGeometry;for(const[a,v,s]of[['position',pos,3],['normal',nor,3],['color',co,3],['aK',aK,4],['aA',aA,4]])g.setAttribute(a,new T.BufferAttribute(v,s));g.setIndex(new T.BufferAttribute(I,1));return g}}
 const add=(g,x)=>{if(!x)return g;x.setIndex([...Array(x.attributes.position.count).keys()]);return merge([g,x])};

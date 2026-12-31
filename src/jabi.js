@@ -5,7 +5,7 @@ import * as T from 'three';
 import{W,height,inside,roadsAt}from'./world.js';
 import{Mesher,extrude,facade}from'./buildings.js';
 import{addPost}from'./posts.js';
-import{Kit,UP,table,chair,stands,verge}from'./places.js';
+import{newKit,kitMesh,UP,table,chair,stands,verge}from'./places.js';
 import{buildBoats}from'./boats.js';
 import{enclose,post,fence,yards,addGate}from'./secure.js';
 const NAME='Jabi Lake Mall',C=[226,208,168],css=c=>`rgb(${c.join(',')})`,CREAM=css(C),LIGHT='#efe4c6',SAND='#cdb27a',BROWN='#5d3d26';
@@ -35,7 +35,7 @@ const TEN=[['shoprite','#d8201a','#ffffff','SHOPRITE'],['game','#f6e21a','#d11f6
 export function mallSigns(A,uv){const S=uv.j={},F='Overpass,Arial,sans-serif';for(const[k,b,f,s]of TEN){const c0=document.createElement('canvas').getContext('2d');c0.font=`800 44px ${F}`;const w=Math.round(c0.measureText(s).width+44);S[k]={a:w/66,uv:A.cell(w,66,(c,W_,H)=>{A.bg(c,W_,H,b);c.fillStyle=f;c.font=`800 44px ${F}`;c.textAlign='center';c.textBaseline='middle';c.fillText(s,W_/2,H*.55)})}}
  // the mall's own name in gold, with three ribbons at each end
  S.name={a:7.6,uv:A.cell(760,100,(c,w,h)=>{A.bg(c,w,h,'#e6d6b0');c.font=`italic 700 70px ${F}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#8f6410';c.fillText(NAME,w/2+2,h*.55+2);c.fillStyle='#e0a91c';c.fillText(NAME,w/2,h*.55);for(const s of[0,1])[['#e8b52a',30],['#5aa64a',48],['#2e86b8',66]].forEach(([f,y],i)=>{const x=s?w-118:12;c.strokeStyle=f;c.lineWidth=8;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+34,y-20,x+62,y+18,x+104,y-12);c.stroke()})})}}
-export function buildMall({scene,uv,solid,pad}){if(!mall)return;const F=new Mesher,k=new Kit,S=uv.j,p=cw(mall.p),Y=33.3;mall.y=Y;
+export function buildMall({scene,uv,solid,pad}){if(!mall)return;const F=new Mesher,k=newKit(),S=uv.j,p=cw(mall.p),Y=33.3;mall.y=Y;
  const base=new T.Matrix4().setPosition(0,Y,0),seg=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az);let ux=(bx-ax)/l,uz=(bz-az)/l;const mx=(ax+bx)/2,mz=(az+bz)/2;if(inside(p,mx-uz*.6,mz+ux*.6)){ux=-ux;uz=-uz}const e={l,x:mx,z:mz,cx:ux,cz:uz,nx:-uz,nz:ux};e.g=new T.Matrix4().makeBasis(new T.Vector3(ux,0,uz),UP,new T.Vector3(-uz,0,ux)).setPosition(mx,Y,mz);e.w=(u,v)=>[mx+ux*u-uz*v,mz+uz*u+ux*v];return e};
  const E=p.map((a,i)=>seg(...a,...p[(i+1)%p.length])),near=(x,z,min=4)=>E.filter(e=>e.l>min).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
  const block=(e,u0,u1,v0,v1,h,c=C)=>extrude(F,cw([e.w(u0,v0),e.w(u1,v0),e.w(u1,v1),e.w(u0,v1)]),Y,h,c,7,30,.7,4);
@@ -81,4 +81,4 @@ export function buildMall({scene,uv,solid,pad}){if(!mall)return;const F=new Mesh
   const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.computeVertexNormals();g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(V.length/3*2),2));{const n=g.attributes.normal;for(let i=0;i<n.count;i++)if(n.getY(i)<0)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i))}k.add(g,(x,y,z,i)=>['#a87c4e','#9b7146','#b0855a'][(i/6|0)%3]);
   const w=W.water.find(w=>w.p.some(q=>Math.hypot(q[0]-mall.x,q[1]-mall.z)<150)),lv=(w?.level??26);const j=[-7170.6,-1842.2],dx=-.92,dz=-.39,ry=Math.atan2(dx,dz);k.g=null;for(let i=0;i<62;i++)k.box(2.6,.09,.36,i%3?'#9b7146':'#ab8154',j[0]+dx*i*.4,Math.max(lv+.55,height(j[0],j[1])+.1-i*.09),j[1]+dz*i*.4,ry);for(let i=6;i<62;i+=9)for(const s of[-1.2,1.2])k.cyl(.1,4,'#5d3d26',j[0]+dx*i*.4+dz*s,lv-.4,j[1]+dz*i*.4-dx*s);
   if(w)buildBoats(scene,solid,w,lv,{x:j[0],z:j[1],dx,dz})}
- for(const[g,m]of[[F.mesh(facade),0],[new T.Mesh(k.geo(),solid),1]]){g.geometry.computeBoundingSphere();g.castShadow=g.receiveShadow=true;g.matrixAutoUpdate=false;scene.add(g)}}
+ for(const[g,m]of[[F.mesh(facade),0],[kitMesh(k,solid,600),1]]){g.geometry.boundingSphere||g.geometry.computeBoundingSphere();g.castShadow=g.receiveShadow=true;g.matrixAutoUpdate=false;scene.add(g)}}
